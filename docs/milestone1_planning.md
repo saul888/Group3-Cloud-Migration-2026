@@ -1,73 +1,83 @@
-# Milestone 1 — Migration Strategy, Risks and Rollback Plan
+# Milestone 1 — Our Plan, Risks, and Backup Plan
 
-**Course:** 04-646A Cloud Computing Systems (Fall 2026)  
-**Team:** Group 3 · **Due:** 16 November 2026  
-**Planning:** Denzel · **OpenStack:** Aroma · **Kubernetes:** Keza
+**Course:** Cloud Computing (04-646A) · **Group 3**  
+**Due:** 16 November 2026  
+**Denzel:** Planning · **Aroma:** OpenStack · **Keza:** Kubernetes
 
-*This is the team’s planning document, not proof of a completed deployment. Flash Tans and MongoDB are proposed choices until the team confirms them.*
+*This document explains what we plan to do. It does not mean everything has already been built.*
 
-## 1. Migration strategy
+## 1. Our migration plan
 
-**Our approach: Replatform the application and refactor its database.** The coursework assumes a legacy monolithic web application with a replicated MySQL database. We propose reusing **Flash Tans**, as recommended by the assignment, and moving it to **Kubernetes running on our self-managed OpenStack cloud**. We propose **MongoDB** for the new NoSQL database (Cassandra is also permitted).
+**Our goal:** Move a shopping website from an older setup to a new cloud setup. We plan to use **Flash Tans**, as the assignment recommends, but the team still needs to confirm this.
 
-**Why Kubernetes and OpenStack?** OpenStack gives us control of the virtual machines and networks. Terraform or Heat makes infrastructure repeatable instead of manually creating it in Horizon. Kubernetes provides a platform for health checks, self-healing and later autoscaling. The trade-off is that our team must manage the cluster’s security and reliability ourselves.
+We are making **two big changes**:
 
-**Phase 1 — Infrastructure (Aroma).** Use Terraform/Heat to create all required networks and subnets, a router, least-privilege security groups, **three VMs named after team members**, and a Floating IP. Save the template and the successful deployment output. The rubric requires infrastructure creation through code, not manual Horizon operations.
+1. **Change where the website runs.** Aroma will use **OpenStack** to create three virtual machines (VMs). A VM is a computer created inside another computer. Keza will use **Kubernetes** to manage the website on those machines.
+2. **Change how the website stores data.** Later, we plan to move from **MySQL** (a database with tables) to **MongoDB** (a NoSQL database that stores documents). We must also change the website's code so it can use the new database. MongoDB is our proposed choice; Cassandra is also allowed.
 
-**Phase 2 — Kubernetes (Keza).** Set up **one control plane and two worker nodes** with kubeadm (or an equivalent tool), configure kubectl, and install **Calico or Cilium** to enforce NetworkPolicy. The pod CIDR must not overlap with OpenStack subnets. Verify that `kubectl get nodes -o wide` shows all **three nodes as Ready**.
+**Why do this?** OpenStack lets us control our computers and network. **Terraform or Heat** lets us create them using one reusable set of instructions. Kubernetes helps keep the website running and can support more users. MongoDB meets the assignment's requirement to move to NoSQL. Our team will be responsible for keeping the new system safe and working.
 
-**Later phases — Application and data.** Preserve the working MySQL version before migration. Add **three team-number-labelled items through the legacy application's UI**; record the product screenshots, SQL query evidence and source table counts. Create a repeatable extraction/transformation/loading script from MySQL into a **three-member MongoDB replica set** running on Kubernetes (StatefulSet, headless Service and persistent volumes). Refactor application queries/data models, use a versioned Docker image, and compare source and destination record counts before cutover.
+### What we need for Milestone 1
 
-**Later phases — Public access.** Route the two TA-provided hostnames through the Azure VM to Kubernetes using a maintained ingress/Gateway implementation; keep Horizon behind its SSH tunnel. Obtain Let's Encrypt certificates using **staging before production**, then enable HTTPS redirects. Monitoring, backups, image scanning and autoscaling follow in Phase 5.
+**Aroma — OpenStack**
+- Use Terraform or Heat to create the networks, subnets, router, security groups, **three VMs named after team members**, and one Floating IP (an IP address used to reach the system).
+- Allow only the network connections we need.
+- Show that the setup was created **by code**, not by clicking to create resources in Horizon.
 
-**Target request path:** Internet → Azure VM public IP → HTTP/HTTPS forwarding → OpenStack Floating IP → Kubernetes ingress → application Service/pods → NoSQL replica set.
+**Keza — Kubernetes**
+- Set up **one control plane** (the main node) and **two worker nodes**.
+- Use `kubeadm` or an equivalent tool, and set up `kubectl` to check the cluster.
+- Install **Calico or Cilium** so network safety rules (NetworkPolicy) can work. The pod network must not overlap the OpenStack networks.
+- Run `kubectl get nodes` and show that **all three nodes say Ready**.
 
-## 2. Risk assessment — five migration-specific risks
+### What comes later (not part of Milestone 1)
 
-| Risk | Impact | Mitigation |
+For the database move, we will first keep the old MySQL version and make a backup. We must add **three items through the website**, each with our team number, a price, description, and stock amount. We will save screenshots and count the old records. Then a script will copy and change the data into a **three-member MongoDB replica set** using Kubernetes storage. We will check that no records are missing before switching the website over.
+
+Later, we will also make the website and Grafana available through two team web addresses using HTTPS. We will test Let's Encrypt certificates in **staging** before using real production certificates. Horizon will stay protected behind an SSH tunnel.
+
+## 2. Five risks and how we will prevent them
+
+| What could go wrong? | Why is it a problem? | What will we do? |
 |---|---|---|
-| **OpenStack VM capacity or IaC provisioning failure** | The three VMs cannot launch, delaying Kubernetes | Check available vCPUs, memory, disk, quotas and Ubuntu image; validate Terraform/Heat before deployment; investigate failed Nova instances before retrying |
-| **Kubernetes networking/CIDR or firewall errors** | Nodes stay NotReady, pods cannot communicate, or ports are overexposed | Compare OpenStack subnets with the pod CIDR; use Calico/Cilium; restrict security-group rules; verify node and CNI health |
-| **Incorrect MySQL-to-NoSQL transformation** | Products or other records are lost or changed | Back up MySQL; capture the three UI-created items and table counts; reconcile migrated document counts and sampled records; block cutover if counts mismatch |
-| **DNS, forwarding or TLS certificate failure** | Public app or Grafana becomes unavailable | Confirm static Azure IP with TA; test DNS and ports 80/443; preserve known-good proxy configs; use Let's Encrypt staging first and avoid repeated production requests |
-| **Credentials exposed or conflicting team changes** | Unauthorized access, broken configuration or downtime | Use separate accounts, Git branches and peer reviews; keep credentials out of Git; restrict SSH and Horizon; coordinate major server changes and maintain recoverable configurations |
+| **1. The three VMs fail to start.** | Keza cannot install Kubernetes. | Aroma checks CPU, RAM, storage, VM limits and the Ubuntu image; fixes any errors before trying again. |
+| **2. Kubernetes nodes cannot connect.** | The website may not work. | Keza checks network addresses and Calico/Cilium; Aroma checks firewall rules; we make sure the networks do not overlap. |
+| **3. Data is lost when moving from MySQL.** | Products or other records may disappear. | Keep a MySQL backup, count records before and after, check the three team items, and do not switch until the numbers match. |
+| **4. The website or HTTPS stops working.** | People cannot open the website safely. | Check the public IP, DNS, ports and forwarding; save working settings; test Let's Encrypt staging first. |
+| **5. A password leaks or someone breaks the shared setup.** | Others could get access, or the project may stop working. | Keep passwords out of GitHub, use separate accounts, review changes and save working configurations. |
 
-## 3. Rollback and recovery plan
+## 3. Our backup plan if something fails
 
-**A. OpenStack / IaC failure — Aroma**
-1. Stop further applies; save error logs and check `openstack server list`, networks, router, quotas and DevStack service health.
-2. Identify only the resources belonging to the failed Terraform/Heat stack. **Do not delete DevStack, shared networks or working VMs.**
-3. Revert to the last working reviewed template; inspect the Terraform plan/Heat changes before redeploying. Remove partial stack-owned resources only if approved and necessary.
-4. Redeploy and confirm all three VMs, required networks, router, security groups and Floating IP.
+A **rollback** means returning to the last setup that worked.
 
-**B. Kubernetes failure — Keza**
-1. Capture `kubectl get nodes -o wide`, `kubectl get pods -A`, node events and kubelet/CNI logs.
-2. Check pod CIDR, routes, firewall ports and runtime services. Repair the affected node/CNI first.
-3. Rejoin a failed worker if needed. Reset/rebuild the control plane only with team approval and preserved backups.
-4. Confirm all three nodes return to **Ready**.
+**A. If OpenStack fails (Aroma):**
+1. Stop making changes. Read the error messages and check the VMs and networks.
+2. Use the last working Terraform/Heat files. Only fix or remove resources that belong to our failed setup; **do not delete the shared DevStack installation**.
+3. Run the setup again and check the three VMs, router, security groups and Floating IP.
 
-**C. Database migration failure — later Phase 3**
-1. Keep MySQL running with a verified backup, pre-migration counts and the three baseline product records.
-2. If extraction/loading or reconciliation fails, **do not switch the application to NoSQL**; fix the script and rerun safely, then compare counts and data.
-3. If failure occurs after cutover, pause writes, identify any new NoSQL-only records and reconcile them before routing traffic back to the legacy MySQL application.
-4. Restore from backup only when required and verify records and app operations before reopening service.
+**B. If Kubernetes fails (Keza):**
+1. Check the node status using `kubectl get nodes` and look at network and node errors.
+2. Fix the broken node or network. Rejoin a worker if needed; do not rebuild the whole cluster without checking with the team.
+3. Confirm that all three nodes say **Ready**.
 
-**D. Public access / TLS failure — later Phase 4**
-1. Save the last working Apache/HAProxy configuration and TLS resources.
-2. Check DNS, forwarding, ingress and certificate status. Restore the last working host proxy configuration; validate syntax before reloading.
-3. If needed, display a maintenance page **without exposing Horizon**. Retest Let's Encrypt using staging first, then production cautiously.
-4. Verify both hostnames are accessible over HTTPS and HTTP redirects correctly.
+**C. If the database move fails (later phase):**
+1. **Do not switch** the website to MongoDB if data is missing.
+2. Keep the original MySQL website and backup. Fix the copying script and compare record counts again.
+3. If the website has already switched, pause new changes and save any new MongoDB data before moving back to MySQL.
+4. Check the products and records before opening the website again.
 
-## 4. Milestone 1 acceptance gates
+**D. If public access or HTTPS fails (later phase):**
+1. Check DNS, certificates and traffic forwarding.
+2. Put back the last working Apache/HAProxy settings and test them before restarting those services.
+3. If needed, show a temporary maintenance page; **do not make Horizon public**.
+4. Test certificates with Let's Encrypt staging first, then check that both web addresses work over HTTPS.
 
-| Owner | Required proof |
-|---|---|
-| **Denzel** | Written strategy covering **both** platform and database; five risks with impacts/mitigations; rollback for OpenStack, database and public access |
-| **Aroma** | Working Terraform/Heat template; networks/subnets/router; security groups; 3 member-named VMs; Floating IP; deployment logs |
-| **Keza** | kubeadm/equivalent procedure; three `Ready` nodes; working NetworkPolicy-capable CNI; nonoverlapping network CIDRs |
+## 4. How we will know Milestone 1 is finished
 
-See [the evidence checklist](evidence_checklist.md) and [rubric mapping](rubric_traceability.md) for the detailed verification items.
+- **Denzel:** A clear migration plan, five risks with solutions, and steps for returning to a working setup.
+- **Aroma:** Proof that Terraform/Heat created the networks, router, security groups, three named VMs and Floating IP.
+- **Keza:** Proof that Kubernetes has **three Ready nodes**, working Calico/Cilium networking, and no overlapping network addresses.
 
-**To confirm before final submission:** actual Terraform/Heat choice, exact OpenStack/CNI network settings, application/NoSQL choice, TA-assigned team number, and real deployment screenshots. The Azure public IP must be **static and submitted to the TA by 18 November 2026**.
+We will keep the real screenshots and command results in GitHub. We still need to confirm our app/database choices and the exact network settings with the team. The **static Azure public IP** must be sent to the TA by **18 November 2026**.
 
-**Sources:** *Fall26_04-646A_Final_Exam_Project-1.pdf* (Phases 1–5, checkpoints and deliverables); *Final Exam Project 2026.pdf* (detailed planning, IaC and Kubernetes rubric).
+**Based on:** *Fall26_04-646A_Final_Exam_Project-1.pdf* and *Final Exam Project 2026.pdf*.
