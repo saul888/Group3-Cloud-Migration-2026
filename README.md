@@ -23,18 +23,6 @@ Every member must make their own attributable commits and participate in a revie
 - [`evidence/`](evidence/) — sanitized screenshots and command outputs
 - [`application/`](application/) — future-phase application and database migration code
 
-## What has and has not been verified
-- Denzel successfully accessed Ubuntu on the shared Azure VM, the Horizon dashboard, and observed 20 DevStack units `active (running)`.
-- During the 15 November check, the OpenStack *Project* and *Admin* instance listings had no items, and the project overview displayed zero routers and Floating IPs.
-- A reproducible Terraform/Heat deployment and a healthy three-node Kubernetes cluster have **not yet been evidenced**. Do not present this repository as proof those tasks are complete.
-
-## Integration workflow
-1. Aroma commits IaC on his branch, runs and documents a successful apply, shares VM access with Keza.
-2. Keza commits install scripts/CNI settings on her branch, verifies `kubectl get nodes -o wide` shows three `Ready` nodes.
-3. Denzel completes the planning docs and cross-checks evidence against the rubric.
-4. Open pull requests to `main`; another team member reviews before merge.
-5. Keep deployment proof, screenshots, and all contribution records.
-
 **Never commit:** admin passwords, OpenStack application credentials, private SSH keys, Terraform state or populated `.tfvars`, kubeconfig credentials, personal access tokens, or Kubernetes Secrets containing real values.
 
 ## Milestone dates
