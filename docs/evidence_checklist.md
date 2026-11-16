@@ -28,8 +28,7 @@
 - [x] Confirm provided PNGs clearly display successful security listing, cluster health, and a pod connectivity test. Pod source/destination **placement was not shown**, so actual different-node route remains to verify separately if needed
 - [x] Typha pods appear Running in the Calico screenshots, supporting the presence of its designated TCP 5473 rule
 - [ ] Confirm whether SSH source `172.24.4.0/24` can be narrowed; coordinate any live change with Uwimbabazi Keza
-- [x] John Akech uploaded `evidence/milestone1/infrastructure/19-terraform-post-hardening-plan.png` to `main`. The PNG file is committed; its text has not yet been directly inspected.
-- [ ] Confirm the newly uploaded screenshot actually shows `terraform plan -no-color` after hardening with `No changes` and no outdated all-ports ingress rules. Never rerun `terraform apply` just for evidence.
+- [x] **Post-hardening Terraform plan independently inspected** in the supplied `19-terraform-post-hardening-plan.png`: authenticated `stack` session, `terraform plan -no-color`, refreshed hardened ingress resources (kubernetes_api, kubelet, calico_vxlan, calico_typha, internal_ssh), no old internal_tcp/internal_udp resources; output: `No changes. Your infrastructure matches the configuration.`
 - [ ] **Single-run-from-scratch recreation** is not independently demonstrated by Terraform validation/state/no-change plan; obtain safe original apply logs if available; do **not** destroy or recreate live resources to collect a screenshot
 - [ ] **Application NodePorts** are not yet configured (later phases); when added, ingress must be limited to the DevStack host and tested
 
