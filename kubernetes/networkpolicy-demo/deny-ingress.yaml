@@ -1,0 +1,12 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-server-ingress
+  namespace: keza-netpol-demo
+spec:
+  podSelector:
+    matchLabels:
+      app: demo-server
+  policyTypes:
+    - Ingress
+  ingress: []

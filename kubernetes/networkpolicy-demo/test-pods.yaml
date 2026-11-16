@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo-server
+  namespace: keza-netpol-demo
+  labels:
+    app: demo-server
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: denzel
+  containers:
+    - name: server
+      image: busybox:1.37.0
+      command: ["sh", "-c", "mkdir -p /www && echo CALICO_POLICY_DEMO_OK > /www/index.html && exec httpd -f -p 8080 -h /www"]
+      ports:
+        - containerPort: 8080
+      readinessProbe:
+        exec:
+          command: ["sh", "-c", "wget -T 2 -qO- http://127.0.0.1:8080 | grep -q CALICO_POLICY_DEMO_OK"]
+        initialDelaySeconds: 1
+        periodSeconds: 3
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: allowed-client
+  namespace: keza-netpol-demo
+  labels:
+    access: allowed
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: keza
+  containers:
+    - name: client
+      image: busybox:1.37.0
+      command: ["sh", "-c", "sleep 3600"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: blocked-client
+  namespace: keza-netpol-demo
+  labels:
+    access: blocked
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: keza
+  containers:
+    - name: client
+      image: busybox:1.37.0
+      command: ["sh", "-c", "sleep 3600"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
