@@ -1,7 +1,7 @@
 # Milestone 1 — Seven Things We Are Doing
 
 **Group 3 | Due: 16 November 2026**  
-**Denzel:** Planning · **Aroma:** OpenStack · **Keza:** Kubernetes
+**Denzel:** Planning · **John:** OpenStack · **Keza:** Kubernetes
 
 *This is our plan. We will only mark a task complete when we have checked the real results.*
 
@@ -28,7 +28,7 @@ A **rollback** means going back to a working setup.
 - **Database move fails (later phase):** Keep a MySQL backup. If records do not match, do not switch to NoSQL. If we already switched, pause new changes, save new records and safely return to the old system.
 - **Public access fails (later phase):** Check DNS and certificates, restore the last working Apache/HAProxy settings, and test again. Keep Horizon private and test Let's Encrypt certificates in **staging** before production.
 
-## 4. Create the OpenStack network using code — Aroma
+## 4. Create the OpenStack network using code — John
 Use **Terraform or Heat** to create the networks, subnets, router and security groups (firewall rules). Only the connections we need should be allowed. Show that the code created these resources, not manual steps in Horizon.
 
 ## 5. Create three virtual computers and a Floating IP — John
