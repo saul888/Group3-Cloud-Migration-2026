@@ -18,7 +18,7 @@ Every member must make their own attributable commits and participate in a revie
 
 ## Repository layout
 - [`docs/`](docs/) — milestone strategy, risk assessment, rollback and team coordination (pending review on `docs/milestone1-planning`)
-- [`infrastructure/`](infrastructure/) — Aroma's OpenStack templates and configuration
+- [`infrastructure/`](infrastructure/) — John's OpenStack templates and configuration
 - [`kubernetes/`](kubernetes/) — Keza's installation scripts and configuration
 - [`evidence/`](evidence/) — sanitized screenshots and command outputs
 - [`application/`](application/) — future-phase application and database migration code
