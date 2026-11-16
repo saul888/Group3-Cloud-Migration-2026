@@ -5,7 +5,7 @@
 **Institution:** Carnegie Mellon University Africa
 **Phase:** Phase 1 — Infrastructure Planning and Automation
 **Contributor:** John Akech
-**Branch:** `feature/openstack-iac`
+**Original working branch:** `feature/openstack-iac` (subsequently merged into `main`)
 
 ## 1. Overview
 
@@ -126,22 +126,21 @@ The deployed virtual machines reported `10.30.0.1` as their default gateway. Thi
 
 ### 4.2 Network Security
 
-The `security.tf` file creates the security group:
+The `security.tf` file creates `group3-k8s-security`. It was tightened for the active Kubernetes/Calico configuration after initial provisioning. The current rules are:
 
-`group3-k8s-security`
-
-It defines four IPv4 ingress rules:
-
-| Protocol | Allowed source | Purpose |
+| Protocol/port | Permitted source | Purpose |
 |---|---|---|
-| TCP | `10.30.0.0/24` | Internal node communication |
-| UDP | `10.30.0.0/24` | Internal node communication |
-| ICMP | `10.30.0.0/24` | Internal connectivity and diagnostics |
-| TCP port 22 | `172.24.4.0/24` | SSH access from the OpenStack external network |
+| ICMP | `10.30.0.0/24` | Private-network diagnostics |
+| TCP 22 | `172.24.4.0/24` | SSH from the OpenStack external network |
+| TCP 22 | `10.30.0.0/24` | Internal administrative SSH |
+| TCP 6443 | `10.30.0.0/24` | Kubernetes API |
+| TCP 10250 | `10.30.0.0/24` | Kubelet API |
+| TCP 5473 | `10.30.0.0/24` | Calico Typha (confirm required) |
+| UDP 4789 | `10.30.0.0/24` | Calico VXLAN encapsulation |
 
-The Terraform configuration does not explicitly define egress rules. Outbound HTTPS connectivity was verified through operational testing.
+The original unrestricted internal TCP/UDP ingress rules were removed. The Terraform configuration does not explicitly define egress rules. Before claiming least-privilege completion, confirm that the `172.24.4.0/24` SSH source is no broader than necessary, and whether Typha actually uses TCP 5473 in this deployment.
 
-The internal TCP and UDP rules permit broad communication within the private subnet. Additional restrictions would be necessary for a more security-hardened environment.
+No application NodePort ingress rules are included in the Phase 1 template. When NodePorts are added in later phases, their ingress sources **must be restricted to the DevStack host's verified IP**. Post-hardening test evidence is under `evidence/milestone1/infrastructure/16-*.png`, `17-*.png` and `18-*.png`.
 
 ### 4.3 SSH Authentication
 
@@ -372,7 +371,7 @@ The current implementation has the following limitations:
 1. **Single Azure host:** All three OpenStack instances run on the same underlying Azure VM, creating a single point of failure.
 2. **Development environment:** DevStack is intended for development and testing rather than production operations.
 3. **Local Terraform state:** A shared remote state backend has not been configured.
-4. **Broad internal traffic permissions:** Additional network restrictions would be necessary for production.
+4. **Residual security considerations:** Verify SSH source scope, necessity of Calico Typha access, and restrict all future application NodePort ingress to the DevStack host.
 5. **No direct public application access:** The OpenStack Floating IP is not publicly routable from the internet.
 6. **Kubernetes not provisioned by Terraform:** The configuration creates Ubuntu instances but does not install or initialize Kubernetes.
 
@@ -410,7 +409,7 @@ Phase 2 requires:
 4. Installing a NetworkPolicy-capable CNI, such as Calico or Cilium.
 5. Validating cluster health through `kubectl get nodes`.
 
-The Kubernetes cluster must not be considered operational until the installation is complete and all three nodes report `Ready`.
+The Kubernetes team subsequently documented three Ready nodes and installed Calico. See `kubernetes/README.md`, `kubernetes/evidence/` and `docs/milestone1_submission_audit.md` for their configuration, screenshots and verification limitations.
 
 ## 12. Individual Contribution
 
