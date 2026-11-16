@@ -3,7 +3,7 @@
 **Group 3 · Due Monday 16 November 2026 · Scope: Phase 1 and Phase 2**  
 **Status basis:** Code/files were verified in GitHub, and seven contributor PNG screenshots were subsequently uploaded and visually inspected in conversation. These show captured command results, not a freshly executed independent live test. Unchecked items must not be represented as complete.
 
-## Denzel — Planning (rubric 3 + 3 + 3 points)
+## Denzel Mboya — Planning (rubric 3 + 3 + 3 points)
 
 - [x] Platform migration strategy: Terraform-provisioned OpenStack → kubeadm 3-node Kubernetes with Calico, with justification
 - [x] Database migration strategy: legacy MySQL → **proposed MongoDB** document refactoring, 3-member StatefulSet replica set, ETL and reconciliation (Phase 3 plan only)
@@ -14,9 +14,9 @@
 - [x] Kubernetes/Calico recovery guidance
 - [x] All planning source files present in `docs/`
 - [ ] **Team decision still needed:** formally agree on MongoDB versus Cassandra before Phase 3; update docs if the decision differs
-- [ ] **Peer review still needed:** another teammate's review of Denzel's changes. No GitHub review submissions were recorded before the previous merges.
+- [ ] **Peer review still needed:** another teammate's review of Denzel Mboya's changes. No GitHub review submissions were recorded before the previous merges.
 
-## Aroma/John — OpenStack / Terraform (rubric 4 + 2 + 2 + 2 points)
+## John Akech — OpenStack / Terraform (rubric 4 + 2 + 2 + 2 points)
 
 - [x] Terraform source available in `infrastructure/terraform/`
 - [x] Terraform validation and a zero-change plan screenshot present; the uploaded `13-terraform-plan-reverification.png` was visually inspected and shows `No changes` **while still refreshing older all-ports `internal_tcp` and `internal_udp` resources**
@@ -27,14 +27,15 @@
 - [x] SSH/cloud-init and node connectivity screenshots uploaded
 - [x] Confirm provided PNGs clearly display successful security listing, cluster health, and a pod connectivity test. Pod source/destination **placement was not shown**, so actual different-node route remains to verify separately if needed
 - [x] Typha pods appear Running in the Calico screenshots, supporting the presence of its designated TCP 5473 rule
-- [ ] Confirm whether SSH source `172.24.4.0/24` can be narrowed; coordinate any live change with Keza
-- [ ] **Fresh zero-change plan after hardening:** ask Aroma to run and capture `terraform plan -no-color` from his authenticated session, verify no old all-port rules remain. Never rerun `terraform apply` just for evidence.
+- [ ] Confirm whether SSH source `172.24.4.0/24` can be narrowed; coordinate any live change with Uwimbabazi Keza
+- [x] John Akech uploaded `evidence/milestone1/infrastructure/19-terraform-post-hardening-plan.png` to `main`. The PNG file is committed; its text has not yet been directly inspected.
+- [ ] Confirm the newly uploaded screenshot actually shows `terraform plan -no-color` after hardening with `No changes` and no outdated all-ports ingress rules. Never rerun `terraform apply` just for evidence.
 - [ ] **Single-run-from-scratch recreation** is not independently demonstrated by Terraform validation/state/no-change plan; obtain safe original apply logs if available; do **not** destroy or recreate live resources to collect a screenshot
 - [ ] **Application NodePorts** are not yet configured (later phases); when added, ingress must be limited to the DevStack host and tested
 
-## Keza — Kubernetes / Calico (rubric 4 + 2 points)
+## Uwimbabazi Keza — Kubernetes / Calico (rubric 4 + 2 points)
 
-- [x] Keza's own GitHub commit and merged PR #5 contain kubeadm preparation script, rebuild instructions, Calico configuration and evidence folder
+- [x] Uwimbabazi Keza's own GitHub commit and merged PR #5 contain kubeadm preparation script, rebuild instructions, Calico configuration and evidence folder
 - [x] Documentation records `john` as control-plane, `denzel` and `keza` as worker nodes
 - [x] Screenshot file `kubernetes/evidence/three-nodes-read.png` committed and described as three `Ready` nodes
 - [x] Screenshot file `kubernetes/evidence/cluster-pods.png` committed
@@ -42,15 +43,15 @@
 - [x] Calico VXLAN manifest defines pod network `10.244.0.0/16`; no overlap with OpenStack `10.30.0.0/24`
 - [x] Sanitized installation/join procedure (token/hash placeholders only) and read-only evidence script available
 - [x] Directly inspected all three uploaded Kubernetes PNGs: all nodes Ready, all displayed system/Calico pods Running (zero restarts), effective pod CIDR `10.244.0.0/16`
-- [ ] Optional additional status proof: Keza runs `kubectl get tigerastatus` on john and confirms `AVAILABLE=True`, `DEGRADED=False`
+- [ ] Optional additional status proof: Uwimbabazi Keza runs `kubectl get tigerastatus` on john and confirms `AVAILABLE=True`, `DEGRADED=False`
 - [x] The uploaded post-hardening screenshot confirms all three nodes remained `Ready` and listed Calico pods Running
 - [ ] Exact `kubectl get tigerastatus` Available/Degraded flags were not shown
 - [ ] A successful **NetworkPolicy enforcement test** would strengthen full-credit evidence; Calico's capability/installation alone does not show policy enforcement was exercised
 - [ ] The rebuild script is documented as **not tested end-to-end**; don't represent it as a tested one-command fresh deployment
 
-## Integration — Denzel
+## Integration — Denzel Mboya
 
-- [x] Each member has attributable commits: Denzel/strategy, `jakech-sys`/Terraform, `MwizaKeza`/Kubernetes
+- [x] Each member has attributable commits: Denzel Mboya/strategy, `jakech-sys`/Terraform, `MwizaKeza`/Kubernetes
 - [x] PRs #1 through #7, including the Kubernetes and security PRs, were merged to `main`
 - [x] Source and screenshots are organized in `docs/`, `infrastructure/`, `kubernetes/`, and `evidence/`
 - [x] Final audit links the nine Phase 1–2 detailed-rubric criteria to actual source/evidence

@@ -1,6 +1,6 @@
 # Kubernetes Cluster - Group 3
 
-**Owner:** Keza | **Branch:** `feature/kubernetes-cluster`
+**Owner:** Uwimbabazi Keza | **Branch:** `feature/kubernetes-cluster`
 
 The cluster was validated with all three nodes `Ready`, all system pods running,
 and Calico available. 
