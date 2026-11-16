@@ -1,41 +1,44 @@
-# Group 3 — Milestone 1 Team Coordination & Handoffs
+# Group 3 — Milestone 1 Coordination & Contribution Record
 
-**Due:** Monday, 16 November 2026 · **Scope:** Phase 1 (planning and IaC) + Phase 2 (Kubernetes)
+**Checkpoint:** Monday 16 November 2026, Phases 1–2 (planning, OpenStack IaC and Kubernetes).  
+**Status:** Contributors' code and evidence files are merged to `main`. This document tracks committed work, not an independent live-server certification.
 
-| Member | Owns | Completion evidence | Current status |
+## Contributions verified through GitHub history
+
+| Contributor | Evidence-based contribution | Source/PRs | Outstanding follow-up |
 |---|---|---|---|
-| **Aroma** | DevStack, Terraform/Heat, networks/subnets/router, least-privilege security groups, 3 member-named VMs, Floating IP | Version-controlled template; successful single-run provisioning; OpenStack resource listings; VM reachability | DevStack baseline observed, IaC result **not verified** |
-| **Keza** | kubeadm control plane + 2 worker nodes, Calico/Cilium, kubectl validation | Installation and join procedure; 3 Ready nodes; pod CIDR comparison; CNI/policy evidence | Kubernetes completion **not verified** |
-| **Denzel** | Migration strategy, exactly 5 risks, practical rollback, documentation and evidence integration | Reviewed planning pull request, rubric traceability, organized verified screenshots/results | Draft complete; **team review pending** |
+| **Denzel** (`saul888`) | Migration planning, five risks and rollback; Horizon/terminal evidence collection, rubric mapping and integration | `docs/milestone1_planning.md`, `docs/evidence_checklist.md`, `evidence/2026-11-16-horizon/`; PRs [#1](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/1), [#3](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/3), [#7](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/7) | Confirm screenshot legibility, actual Canvas submission method, and peer review |
+| **Aroma / John Akech** (`jakech-sys`) | DevStack/OpenStack configuration, Terraform network/subnet/router/security rules, SSH keypair, member-named VMs and Floating IP, hardened rules and validation | `infrastructure/terraform/`, `evidence/milestone1/infrastructure/`; PRs [#2](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/2), [#4](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/4), [#6](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/6) | Confirm latest applied security rules and post-hardening tests, avoid changing shared cluster without coordination |
+| **Keza** (`MwizaKeza`) | kubeadm cluster preparation/join instructions, Calico VXLAN configuration, readiness and CNI evidence | `kubernetes/README.md`, `kubernetes/calico-installation.yaml`, `kubernetes/scripts/`, `kubernetes/evidence/`; [PR #5](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/5) | Verify actual three-Ready-node and healthy Calico outputs post-hardening, and policy enforcement if feasible |
 
-## Mandatory handoffs before submission
-1. **Aroma → Keza:** provide three running VM names/IPs, approved SSH access, network/subnet CIDRs, firewall rules and the Terraform/Heat commit/outputs.
-2. **Keza → Denzel:** provide `kubectl get nodes -o wide`, `kubectl get pods -A`, CNI name/version, pod CIDR and installation/join instructions (sanitize any join credentials).
-3. **Aroma → Denzel:** provide source IaC template, resource inventory including the Floating IP, and evidence the deployment succeeded **using code**, not manual Horizon creation.
-4. **Denzel → team:** cross-check all evidence against [Milestone 1 rubric traceability](rubric_traceability.md); request teammate review for the planning pull request; reconcile filenames and runtime findings in the final Milestone 1 package.
+The course asks for pull requests **reviewed by another team member**. Merges occurred without recorded formal GitHub review submissions. The team must make an actual peer review/acknowledgment; do not invent an approval or retroactively claim the original PRs were reviewed.
 
-## Collaboration rules
-- Each person works in their own branch: Aroma `feature/openstack-iac`, Keza `feature/kubernetes-cluster`, Denzel `docs/milestone1-planning`.
-- Use your **own GitHub account** for commits. Submit separate pull requests. Have another person review before merging. Merge only tested work.
-- Never commit cloud admin passwords, private SSH keys, tokens, actual Kubernetes Secrets, filled `.tfvars` or Terraform state.
-- Screenshots/command outputs must be **real, dated and sanitized**. Do not claim that a resource exists until observed.
+## Infrastructure and network values
 
-## Actions/decisions to confirm
-- [ ] Keza and Aroma accepted private GitHub repo invitations and can access the correct branches
-- [ ] Aroma confirmed IaC tool, VM names and actual network/subnet CIDRs
-- [ ] Keza selected NetworkPolicy-capable CNI and a nonoverlapping pod CIDR
-- [ ] The team agreed on target app and NoSQL database for later migration
-- [ ] Everyone knows the TA-confirmed team number used for `teamN` hostnames
-- [ ] Azure public IP static status confirmed and sent to TA by **18 November**
-- [ ] Instructor/Canvas checkpoint submission method and required upload files confirmed
+| Item | Recorded value |
+|---|---|
+| DevStack Azure host | `group3-devstack` |
+| Azure public address | `102.133.163.20` (verify allocation is static before TA notification) |
+| OpenStack network/subnet | `group3-k8s-network` / `10.30.0.0/24` |
+| Virtual router | `group3-k8s-router` |
+| OpenStack Floating IP | `172.24.4.107` attached to `john`; **not** internet-routable Azure public IP |
+| Control-plane VM | `john` — `10.30.0.137` |
+| Worker VM 1 | `denzel` — `10.30.0.45` |
+| Worker VM 2 | `keza` — `10.30.0.238` |
+| Kubernetes and Calico | kubeadm-based K8s v1.36.6, Calico v3.33.0 VXLAN per Keza's committed README |
+| Pod and service networks | `10.244.0.0/16` and `10.96.0.0/12`; distinct from `10.30.0.0/24` |
+| Future NoSQL target | MongoDB is proposed in planning; **not formally confirmed or deployed** |
 
-## Contribution record (to complete from actual work)
-| Member | Contribution to describe | Evidence link |
-|---|---|---|
-| Aroma | Exact infrastructure resources, configuration and fixes implemented | *Add own commits/PR and screenshots* |
-| Keza | Exact Kubernetes setup, networking, validation and fixes performed | *Add own commits/PR and screenshots* |
-| Denzel | Migration strategy, risk analysis, rollback, verification matrix and integration | [Planning PR #1](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/1) |
+## Immediate handoffs before the checkpoint
 
-**Observed baseline, 15 November:** Denzel accessed Ubuntu and Horizon; 20 `devstack@` services appeared running; no instances were listed under Project or Admin and project overview showed zero routers/Floating IPs. This observation is historical and must be refreshed after new deployment work.
+1. **Keza:** show actual `kubectl get nodes -o wide`, `kubectl get pods -A`, and `kubectl get tigerastatus` on `john` after firewall changes; confirm all workers Ready and Calico Available. Ensure screenshots have no credentials.
+2. **Aroma:** verify live security-group rules and latest Terraform plan (no unexpected changes); coordinate required API/Calico ports with Keza; retain sanitized post-hardening evidence.
+3. **Denzel:** review all screenshot pixels for legibility/sanitization, check filenames against documentation, and confirm the Canvas upload channel; retain confirmation after submission.
+4. **All:** genuinely inspect at least one teammate's change and record review comments/acknowledgment. Obtain team agreement on MongoDB before the later database migration.
+5. **After this milestone:** the public Azure IP must be confirmed static and sent to the TA by **Wednesday 18 November 2026**.
 
-**Note:** For the final report and presentation, the assignment requires concrete work descriptions for **every** team member and contribution consistency with repository history. All members must present and understand the entire project.
+## Repository and submission distinction
+
+All currently authored milestone documents, Terraform files and Kubernetes files are in the shared [main repository](https://github.com/saul888/Group3-Cloud-Migration-2026/tree/main). That is **not automatically the same as a Canvas submission**. The supplied assignment PDF specifies the checkpoint scope and date but does not give a dedicated checkpoint attachment format. Verify the Canvas Milestone 1 instructions instead of assuming a GitHub URL alone is sufficient.
+
+See [updated checklist](evidence_checklist.md), [strategy and rollback](milestone1_planning.md), [rubric mapping](rubric_traceability.md) and [submission audit](milestone1_submission_audit.md).
