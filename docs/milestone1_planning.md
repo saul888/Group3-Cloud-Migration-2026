@@ -28,7 +28,7 @@
 2. Provision the OpenStack private network, subnet, virtual router, restricted security group, three member-named VMs and associated Floating IP **using Terraform**, not manual Horizon creation. Keep Terraform state secured on the authorized operator's host.
 3. Validate Terraform syntax, review the approved plan and inspect the actual OpenStack resources. The team recorded successful validation, a no-change plan and resource screenshots. **A no-change plan confirms existing state consistency, not a fresh one-run deployment demonstration.**
 4. Install containerd/kubeadm/kubelet/kubectl on the three guests, initialize **john** and join **denzel** and **keza** as workers.
-5. Install Calico, using pod CIDR **10.244.0.0/16**, and validate three \`Ready\` nodes, healthy CNI pods and stable private-node connectivity.
+5. Install Calico, using pod CIDR **10.244.0.0/16**, and validate three `Ready` nodes, healthy CNI pods and stable private-node connectivity.
 6. In later phases, deploy versioned application images, the NoSQL StatefulSet, ingress, certificates, monitoring, backups and autoscaling.
 
 **Why this approach:** Replacing the whole infrastructure with a managed service would not demonstrate the required self-managed IaaS/Kubernetes skills. Terraform and kubeadm give the team control and evidence of reproducible configuration, but create operational responsibilities: patching, network security, backups, outage response, and a single shared Azure host as a failure domain.
@@ -53,36 +53,36 @@
 | # | Migration risk | Concrete impact | Early warning / mitigation |
 |---|---|---|---|
 | 1 | **Nested virtualization and OpenStack capacity on one Azure host** | A resource shortage or lost host can stop all three OpenStack VMs and the Kubernetes cluster together | Check guest vCPU/RAM/disk capacity and Nova state before cluster actions; avoid resizing or deallocating the host during active installation; save Terraform code/state securely and plan host recovery |
-| 2 | **Calico VXLAN, security groups, MTU or overlapping address ranges** | Workers become \`NotReady\`, API becomes inaccessible, pods cannot communicate | Use nonoverlapping CIDRs (\`10.30.0.0/24\` OpenStack vs \`10.244.0.0/16\` pods); coordinate required TCP 6443/10250 and UDP 4789 before hardening; verify \`kubectl get nodes\`, Calico status, and cross-node traffic after rule changes |
+| 2 | **Calico VXLAN, security groups, MTU or overlapping address ranges** | Workers become `NotReady`, API becomes inaccessible, pods cannot communicate | Use nonoverlapping CIDRs (`10.30.0.0/24` OpenStack vs `10.244.0.0/16` pods); coordinate required TCP 6443/10250 and UDP 4789 before hardening; verify `kubectl get nodes`, Calico status, and cross-node traffic after rule changes |
 | 3 | **MySQL-to-NoSQL transformation loses or duplicates records** | Missing products/orders/users, broken relationships or inaccurate stock after cutover | Capture the three Team 3 UI items, pre-migration counts and MySQL backup; make ETL repeatable, reconcile counts/IDs, and block cutover if discrepancies remain |
 | 4 | **Public DNS, traffic forwarding or Let's Encrypt certificate issuance fails** | Application and monitoring hostnames fail or serve insecure traffic; repeated production issuance may hit rate limits | Confirm Azure host IP and both DNS names; test HTTP routing and TCP 443 passthrough; test staging issuer before production, save working proxy configs and TLS material, and preserve private Horizon access |
-| 5 | **Shared Terraform state, credentials or simultaneous configuration changes** | Drift, unintended VM replacement, loss of access, or credential exposure | Restrict state files and credentials to authorized users; use one designated Terraform operator, review plans and GitHub PRs, coordinate with Keza before changes, and never commit \`terraform.tfstate\`, kubeconfigs or real secrets |
+| 5 | **Shared Terraform state, credentials or simultaneous configuration changes** | Drift, unintended VM replacement, loss of access, or credential exposure | Restrict state files and credentials to authorized users; use one designated Terraform operator, review plans and GitHub PRs, coordinate with Keza before changes, and never commit `terraform.tfstate`, kubeconfigs or real secrets |
 
 ## 3. Rollback and recovery procedures
 
-**General control:** Denzel coordinates checkpoint decisions. Aroma owns OpenStack/Terraform; Keza owns Kubernetes. Stop unsafe changes, preserve current logs/screenshots, and record the last known good Git commit and deployment state before attempting remediation. **Do not run \`terraform destroy\`, \`kubeadm reset\`, restart hosts, or overwrite state as an automatic recovery step.**
+**General control:** Denzel coordinates checkpoint decisions. Aroma owns OpenStack/Terraform; Keza owns Kubernetes. Stop unsafe changes, preserve current logs/screenshots, and record the last known good Git commit and deployment state before attempting remediation. **Do not run `terraform destroy`, `kubeadm reset`, restart hosts, or overwrite state as an automatic recovery step.**
 
 ### 3.1 OpenStack / Terraform failure
 
-**Trigger:** a VM fails to create/start, routing/SSH fails after a change, or \`terraform plan\` proposes an unexpected replacement of a live resource.
+**Trigger:** a VM fails to create/start, routing/SSH fails after a change, or `terraform plan` proposes an unexpected replacement of a live resource.
 
 1. **Freeze changes.** Inform both teammates and note the last working Git commit; do not apply another speculative plan.
-2. From an **authorized authenticated** OpenStack session, inspect \`openstack server list\`, network/subnet/router/port/Floating IP state and security group rules. Use Horizon read-only if CLI authentication is unavailable.
+2. From an **authorized authenticated** OpenStack session, inspect `openstack server list`, network/subnet/router/port/Floating IP state and security group rules. Use Horizon read-only if CLI authentication is unavailable.
 3. Check Nova/Neutron errors and guest reachability. Distinguish VM creation, security group, DNS, SSH key and network faults before selecting a fix.
-4. Restore the prior **version-controlled Terraform configuration** in a reviewed branch/commit; use the existing matching Terraform state, **not a fresh workspace without state**. Have Aroma run \`terraform validate\` and \`terraform plan\` and explicitly review all proposed changes/replacements.
+4. Restore the prior **version-controlled Terraform configuration** in a reviewed branch/commit; use the existing matching Terraform state, **not a fresh workspace without state**. Have Aroma run `terraform validate` and `terraform plan` and explicitly review all proposed changes/replacements.
 5. Only after Keza confirms it will not disrupt the cluster, let the authorized Terraform operator apply the approved corrective plan. Never destroy shared VMs/network simply to obtain a clean screenshot.
-6. **Recovery gate:** all three member VMs are \`ACTIVE\`, router/subnet/Floating IP are present, SSH works, and Keza confirms \`kubectl get nodes -o wide\` shows three \`Ready\` nodes. Save sanitized proof.
+6. **Recovery gate:** all three member VMs are `ACTIVE`, router/subnet/Floating IP are present, SSH works, and Keza confirms `kubectl get nodes -o wide` shows three `Ready` nodes. Save sanitized proof.
 
 **Fallback if the Azure host itself fails:** Recover the host/DevStack prerequisite services under Aroma's control, restore valid Terraform state from its protected backup if necessary, and recheck infrastructure before rejoining or rebuilding nodes. A single-host setup cannot guarantee zero downtime.
 
 ### 3.2 Kubernetes cluster / Calico failure
 
-**Trigger:** a worker is \`NotReady\`, Calico degrades, or post-hardening communication breaks.
+**Trigger:** a worker is `NotReady`, Calico degrades, or post-hardening communication breaks.
 
-1. Keza collects read-only output: \`kubectl get nodes -o wide\`, \`kubectl get pods -A\`, \`kubectl get tigerastatus\` and relevant pod events/logs, without publishing credentials.
+1. Keza collects read-only output: `kubectl get nodes -o wide`, `kubectl get pods -A`, `kubectl get tigerastatus` and relevant pod events/logs, without publishing credentials.
 2. Compare effective pod CIDR with the OpenStack network, verify the correct VXLAN configuration/MTU, and have Aroma check required network/security rules.
 3. Restore the last verified Calico/security settings **only after** reviewing Terraform and Calico changes with the owners. Fix/rejoin the affected worker only if indicated by diagnosis; do not reset the working control plane.
-4. **Recovery gate:** all three nodes return to \`Ready\`, Calico is Available, and cross-node communication succeeds. Save evidence.
+4. **Recovery gate:** all three nodes return to `Ready`, Calico is Available, and cross-node communication succeeds. Save evidence.
 
 ### 3.3 Database migration failure (future Phase 3)
 
@@ -100,7 +100,7 @@
 
 1. Preserve the last working Apache/HAProxy config, DNS values and secure TLS backup **before** any production change; use the staging Let's Encrypt issuer for initial validation.
 2. Check both DNS names against the **Azure VM public IP** (not the private OpenStack Floating IP); inspect the configured HTTP name-based routing, TCP 443 passthrough and the cluster's ingress NodePort reachability.
-3. Validate new proxy configurations with \`apachectl configtest\` and \`haproxy -c -f /etc/haproxy/haproxy.cfg\` before reloading; on failure restore the last working configs and validate again. Do not expose Horizon to make routing work.
+3. Validate new proxy configurations with `apachectl configtest` and `haproxy -c -f /etc/haproxy/haproxy.cfg` before reloading; on failure restore the last working configs and validate again. Do not expose Horizon to make routing work.
 4. If a certificate issuance attempt fails, inspect DNS/challenge errors and stop repeating production requests. Fix the cause using staging before retrying production.
 5. **Recovery gate:** the application and monitoring hostnames route as expected over HTTPS with valid certificates/redirects, while Horizon remains accessible only by the authorized SSH tunnel. Preserve sanitized test output.
 
@@ -109,8 +109,8 @@
 | Area | Owner | Version-controlled material | Gate for Milestone 1 |
 |---|---|---|---|
 | Planning | Denzel | This document, rubric checklist and submission audit | Platform + proposed database approach, five specific risks and explicit rollback cases documented |
-| OpenStack IaC | Aroma/John | \`infrastructure/terraform/\`; \`evidence/milestone1/infrastructure/\` | Terraform resources and plan evidenced; security changes applied only with an approved review |
-| Kubernetes | Keza | \`kubernetes/README.md\`, \`kubernetes/calico-installation.yaml\`, \`kubernetes/evidence/\` | \`kubectl get nodes -o wide\` shows john, denzel and keza \`Ready\`; Calico/CNI healthy; pod CIDR nonoverlapping |
+| OpenStack IaC | Aroma/John | `infrastructure/terraform/`; `evidence/milestone1/infrastructure/` | Terraform resources and plan evidenced; security changes applied only with an approved review |
+| Kubernetes | Keza | `kubernetes/README.md`, `kubernetes/calico-installation.yaml`, `kubernetes/evidence/` | `kubectl get nodes -o wide` shows john, denzel and keza `Ready`; Calico/CNI healthy; pod CIDR nonoverlapping |
 
 **Important evidence limits:** Contributor screenshots and documentation are in the repository. The GitHub audit can verify those files are committed but cannot substitute for a fresh live-cluster test, inspect all screenshot pixels through the connector, or prove Terraform was rebuilt from scratch in one run. Do not report those tests as independently performed.
 
