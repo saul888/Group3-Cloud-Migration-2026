@@ -3,28 +3,6 @@ resource "openstack_networking_secgroup_v2" "k8s" {
   description = "Security rules for Group 3 Kubernetes nodes"
 }
 
-# Allow TCP communication between cluster nodes
-resource "openstack_networking_secgroup_rule_v2" "internal_tcp" {
-  direction         = "ingress"
-  ethertype         = "IPv4"
-  protocol          = "tcp"
-  port_range_min    = 0
-  port_range_max    = 0
-  remote_ip_prefix  = "10.30.0.0/24"
-  security_group_id = openstack_networking_secgroup_v2.k8s.id
-}
-
-# Allow UDP communication between cluster nodes
-resource "openstack_networking_secgroup_rule_v2" "internal_udp" {
-  direction         = "ingress"
-  ethertype         = "IPv4"
-  protocol          = "udp"
-  port_range_min    = 0
-  port_range_max    = 0
-  remote_ip_prefix  = "10.30.0.0/24"
-  security_group_id = openstack_networking_secgroup_v2.k8s.id
-}
-
 # Allow ICMP for network troubleshooting
 resource "openstack_networking_secgroup_rule_v2" "internal_icmp" {
   direction         = "ingress"
@@ -42,5 +20,60 @@ resource "openstack_networking_secgroup_rule_v2" "ssh" {
   port_range_min    = 22
   port_range_max    = 22
   remote_ip_prefix  = "172.24.4.0/24"
+  security_group_id = openstack_networking_secgroup_v2.k8s.id
+}
+
+# Explicit SSH access between Kubernetes nodes
+resource "openstack_networking_secgroup_rule_v2" "internal_ssh" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 22
+  port_range_max    = 22
+  remote_ip_prefix  = "10.30.0.0/24"
+  security_group_id = openstack_networking_secgroup_v2.k8s.id
+}
+
+# Kubernetes API server
+resource "openstack_networking_secgroup_rule_v2" "kubernetes_api" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 6443
+  port_range_max    = 6443
+  remote_ip_prefix  = "10.30.0.0/24"
+  security_group_id = openstack_networking_secgroup_v2.k8s.id
+}
+
+# Kubernetes kubelet API
+resource "openstack_networking_secgroup_rule_v2" "kubelet" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 10250
+  port_range_max    = 10250
+  remote_ip_prefix  = "10.30.0.0/24"
+  security_group_id = openstack_networking_secgroup_v2.k8s.id
+}
+
+# Calico Typha
+resource "openstack_networking_secgroup_rule_v2" "calico_typha" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 5473
+  port_range_max    = 5473
+  remote_ip_prefix  = "10.30.0.0/24"
+  security_group_id = openstack_networking_secgroup_v2.k8s.id
+}
+
+# Calico VXLAN encapsulation between nodes
+resource "openstack_networking_secgroup_rule_v2" "calico_vxlan" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "udp"
+  port_range_min    = 4789
+  port_range_max    = 4789
+  remote_ip_prefix  = "10.30.0.0/24"
   security_group_id = openstack_networking_secgroup_v2.k8s.id
 }
