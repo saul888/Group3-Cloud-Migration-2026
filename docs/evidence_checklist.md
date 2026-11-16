@@ -1,7 +1,7 @@
 # Milestone 1 — Final Evidence and Submission Checklist
 
 **Group 3 · Due Monday 16 November 2026 · Scope: Phase 1 and Phase 2**  
-**Checked box = source file or reported result has been confirmed as present in this repository, unless explicitly labeled as a live test.** A committed screenshot is evidence submitted by its contributor; mere file presence does not independently authenticate the screenshot's visual contents.
+**Status basis:** Code/files were verified in GitHub, and seven contributor PNG screenshots were subsequently uploaded and visually inspected in conversation. These show captured command results, not a freshly executed independent live test. Unchecked items must not be represented as complete.
 
 ## Denzel — Planning (rubric 3 + 3 + 3 points)
 
@@ -19,14 +19,16 @@
 ## Aroma/John — OpenStack / Terraform (rubric 4 + 2 + 2 + 2 points)
 
 - [x] Terraform source available in `infrastructure/terraform/`
-- [x] Terraform validation and successful no-change plan screenshots available in `evidence/milestone1/infrastructure/`
+- [x] Terraform validation and a zero-change plan screenshot present; the uploaded `13-terraform-plan-reverification.png` was visually inspected and shows `No changes` **while still refreshing older all-ports `internal_tcp` and `internal_udp` resources**
 - [x] Network `group3-k8s-network`, subnet `10.30.0.0/24`, router defined in Terraform with supporting screenshots
 - [x] Member-named VMs `john`, `denzel`, `keza` and Floating IP `172.24.4.107` documented and evidenced
 - [x] Terraform `security.tf` changed from all-ports ingress to restricted Kubernetes/Calico ports
-- [x] Post-hardening security, Kubernetes and cross-node screenshots added as files 16–18 under `evidence/milestone1/infrastructure/`
+- [x] Screenshots 16–18 uploaded and **visually inspected**: live security rule listing has explicit internal ports, post-hardening nodes remain Ready and Calico pods Running; pod test returns `cross-node-ok`
 - [x] SSH/cloud-init and node connectivity screenshots uploaded
-- [ ] Confirm screenshots clearly display **successful post-hardening tests**; binary PNG contents not independently inspected in this GitHub review
-- [ ] Confirm whether the 5473/TCP Calico Typha rule is needed and whether SSH source `172.24.4.0/24` can be narrowed; coordinate any live change with Keza
+- [x] Confirm provided PNGs clearly display successful security listing, cluster health, and a pod connectivity test. Pod source/destination **placement was not shown**, so actual different-node route remains to verify separately if needed
+- [x] Typha pods appear Running in the Calico screenshots, supporting the presence of its designated TCP 5473 rule
+- [ ] Confirm whether SSH source `172.24.4.0/24` can be narrowed; coordinate any live change with Keza
+- [ ] **Fresh zero-change plan after hardening:** ask Aroma to run and capture `terraform plan -no-color` from his authenticated session, verify no old all-port rules remain. Never rerun `terraform apply` just for evidence.
 - [ ] **Single-run-from-scratch recreation** is not independently demonstrated by Terraform validation/state/no-change plan; obtain safe original apply logs if available; do **not** destroy or recreate live resources to collect a screenshot
 - [ ] **Application NodePorts** are not yet configured (later phases); when added, ingress must be limited to the DevStack host and tested
 
@@ -39,8 +41,10 @@
 - [x] Screenshot file `kubernetes/evidence/calico-pod-cidr-confirmation.png` committed
 - [x] Calico VXLAN manifest defines pod network `10.244.0.0/16`; no overlap with OpenStack `10.30.0.0/24`
 - [x] Sanitized installation/join procedure (token/hash placeholders only) and read-only evidence script available
-- [ ] Independently inspect the three PNGs and ideally run `kubectl get nodes -o wide`, `kubectl get pods -A`, `kubectl get tigerastatus` directly on `john`
-- [ ] Confirm all three nodes are still `Ready` **after** Aroma's hardening, and Calico is `AVAILABLE=True` without degradation
+- [x] Directly inspected all three uploaded Kubernetes PNGs: all nodes Ready, all displayed system/Calico pods Running (zero restarts), effective pod CIDR `10.244.0.0/16`
+- [ ] Optional additional status proof: Keza runs `kubectl get tigerastatus` on john and confirms `AVAILABLE=True`, `DEGRADED=False`
+- [x] The uploaded post-hardening screenshot confirms all three nodes remained `Ready` and listed Calico pods Running
+- [ ] Exact `kubectl get tigerastatus` Available/Degraded flags were not shown
 - [ ] A successful **NetworkPolicy enforcement test** would strengthen full-credit evidence; Calico's capability/installation alone does not show policy enforcement was exercised
 - [ ] The rebuild script is documented as **not tested end-to-end**; don't represent it as a tested one-command fresh deployment
 
@@ -52,7 +56,7 @@
 - [x] Final audit links the nine Phase 1–2 detailed-rubric criteria to actual source/evidence
 - [x] Current documentation distinguishes present files, contributor-reported results and unverified live checks
 - [ ] **Course requires cross-member reviewed pull requests.** No formal GitHub reviews were recorded for PR #5 and #6 before merging. Obtain genuine teammate review/feedback; do not create an approval on another person's behalf
-- [ ] Confirm screenshots are legible and redact any passwords, tokens, private SSH keys, kubeconfigs or Terraform state contents
+- [x] Seven supplied PNGs directly inspected: legible terminal outputs and no visible password/token/private-key material. Screenshots in other repository directories still require the same pre-submission inspection
 - [ ] **Confirm checkpoint submission mechanism in Canvas** (the assignment PDF specifies Phase 1+2 and the date but does not supply a separate Milestone 1 file format); upload/submit there; GitHub merge alone is not a Canvas submission
 - [ ] Verify Canvas shows the submission/receipt after upload
 

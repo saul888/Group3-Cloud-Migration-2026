@@ -20,9 +20,9 @@
 ## Five-minute submission sequence (Denzel)
 
 1. **Confirm the Canvas Milestone 1 checkpoint.** The supplied assignment documents give the required phases/date but **do not specify a separate checkpoint file format or upload form**. Read the actual Canvas instructions, including whether a PDF, ZIP, GitHub URL or combined deliverable is required.
-2. Open [the repository main branch](https://github.com/saul888/Group3-Cloud-Migration-2026/tree/main) and the three Kubernetes screenshots. Verify each screenshot is readable and visibly supports its named claim. Check no personal credentials, access tokens or secret-bearing configs appear.
+2. Open [the repository main branch](https://github.com/saul888/Group3-Cloud-Migration-2026/tree/main) and the screenshots. **Seven requested PNGs have now been directly inspected**: three Ready nodes, healthy system/Calico pods, effective `10.244.0.0/16` CIDR, hardened rules and pod connectivity are visibly supported. Check any other uploaded screenshots for readability and personal credentials, access tokens or secret-bearing configs.
 3. Request the latest actual read-only cluster results from Keza: `kubectl get nodes -o wide` (john/denzel/keza all `Ready`), `kubectl get pods -A`, and `kubectl get tigerastatus` (Calico `AVAILABLE=True`, not degraded).
-4. Verify Aroma's updated security rules and post-hardening connectivity evidence are in main, and that his latest plan does not propose an unintended destructive change.
+4. The screenshot of **live hardened security rules** and the screenshot of three Ready nodes **after hardening** have been inspected. However, the uploaded `13-terraform-plan-reverification.png` still lists the old `internal_tcp`/`internal_udp` rules, so request a **fresh authenticated post-hardening** `terraform plan -no-color` if possible. Never run apply/destroy to collect this evidence.
 5. If Canvas asks for source files, download the repository **Code → Download ZIP**, inspect the archive to ensure it contains `docs/`, `infrastructure/`, `kubernetes/` and `evidence/` but **no Terraform state, private keys or kubeconfig secrets**. If a PDF is required, prepare it according to the instructor's instructions; don't assume a ZIP is the prescribed file.
 6. **Submit via the Canvas assignment/checkpoint** and verify the confirmation/receipt is present. Merely merging changes to GitHub does **not** submit to Canvas.
 
@@ -35,9 +35,10 @@ Do **not** claim a fresh one-command OpenStack deployment, a live NetworkPolicy 
 ## Remaining marks and limitations to disclose faithfully
 
 - `terraform validate` + a no-change plan are evidence of valid code and state consistency, **not** a witnessed fresh one-run apply.
-- Keza's uploaded screenshots and documentation report three `Ready` nodes and Calico, but the reviewer should directly inspect the screenshot pixels and ideally obtain a fresh read-only status.
+- The seven uploaded screenshots were directly inspected. Three `Ready` nodes, running Calico/system pods, a non-overlapping CIDR and post-hardening readiness are supported. Still missing: a separate `kubectl get tigerastatus` availability output and an actual NetworkPolicy deny/allow enforcement test.
 - Typha port `5473` and the SSH `172.24.4.0/24` source should be justified/narrowed where appropriate. Application NodePorts will be installed later and must be restricted to the DevStack host.
 - The assignment says PRs should be peer-reviewed; formal review records for the already merged PRs were absent at the time of this audit. Don't fabricate reviews.
+- The `cross-node-ok` screenshot shows pod connectivity from `nettest-keza` to a pod IP but does not itself show target and source pods' node placement; do not claim different-node placement was independently established from that screenshot.
 - MongoDB is a **proposed** future database choice, not an implemented component.
 
 ## Next deadline (not Milestone 1 deliverable)

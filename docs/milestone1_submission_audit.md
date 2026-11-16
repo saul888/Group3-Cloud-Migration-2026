@@ -1,7 +1,7 @@
 # Group 3 — Milestone 1 Final Submission Audit
 
 **Checkpoint:** Monday 16 November 2026 — Phase 1 (Planning and OpenStack IaC) + Phase 2 (3-node Kubernetes).  
-**Evidence basis:** the instructor's `Fall26_04-646A_Final_Exam_Project-1.pdf` and `Final Exam Project 2026.pdf` rubrics, version-controlled code and named screenshot files in GitHub as of 16 November. **This audit is not a grading decision or an independent live-server audit.** Runtime screenshots exist as binary files in the repository; their full visual content was not independently inspected during this audit.
+**Evidence basis:** the instructor's `Fall26_04-646A_Final_Exam_Project-1.pdf` and `Final Exam Project 2026.pdf` rubrics, version-controlled code and named screenshot files in GitHub as of 16 November. **This audit is not a grading decision or an independent live-server audit.** On 16 November the team provided the seven screenshot images directly in conversation, and their visible command output was inspected. This verifies the captured outputs, not a continuously monitored live server.
 
 ## Rubric traceability
 
@@ -10,12 +10,12 @@
 | Planning: migration strategy | 3 | `docs/milestone1_planning.md` and `docs/team_coordination.md` | Expanded platform and MySQL-to-NoSQL strategy includes rationale, mapping and reconciliation; MongoDB proposed, team decision still pending |
 | Planning: 3–5 specific risks | 3 | `docs/milestone1_planning.md` five-risk table | Five risks revised to cover Azure/DevStack capacity, Calico, ETL consistency, public TLS and shared credentials/state, with impact and mitigation |
 | Planning: actionable rollback | 3 | `docs/milestone1_planning.md` | OpenStack, Kubernetes, database and public access rollback procedures strengthened with triggers, owner controls, checks and recovery gates |
-| IaC: reproducible Terraform deployment | 4 | `infrastructure/terraform/*.tf`, `evidence/milestone1/infrastructure/01-terraform-validation.png`, `02-terraform-plan.png`, `13-terraform-plan-reverification.png` | Valid Terraform and zero-change plan reported; **not independently proof of a clean single-run creation from scratch** |
+| IaC: reproducible Terraform deployment | 4 | `infrastructure/terraform/*.tf`, `evidence/milestone1/infrastructure/01-terraform-validation.png`, `02-terraform-plan.png`, `13-terraform-plan-reverification.png` | The supplied screenshot shows a successful zero-change plan, but its listed old `internal_tcp` and `internal_udp` resources show the plan was captured **before** the security hardening; not proof of a new zero-change plan after hardening or a clean single-run recreation |
 | IaC: network/subnet/router | 2 | `network.tf`, infrastructure evidence 04a/04b/05 | Created in Terraform and recorded in screenshots |
 | IaC: 3 named VMs and Floating IP | 2 | `compute.tf`, `floating-ip.tf`, infrastructure evidence 03/07/08–11 | Named john/denzel/keza, Floating IP associated with john; prior Horizon evidence also exists |
-| IaC: least-privilege security | 2 | Updated `security.tf`, infrastructure evidence 16–18 | Broad all-TCP/all-UDP rules removed; Kubernetes/Calico ports scoped to private subnet. Review broad SSH source `172.24.4.0/24`, confirm Typha 5473 is actually needed, and restrict any *future* NodePort rules to the DevStack host |
-| Kubernetes: 3 Ready nodes + kubectl | 4 | `kubernetes/README.md`, `kubernetes/evidence/three-nodes-read.png` | Keza documents three Ready nodes; verify latest displayed output directly before submission |
-| Kubernetes: NetworkPolicy-capable CNI + nonoverlapping CIDR | 2 | `kubernetes/calico-installation.yaml`, `kubernetes/evidence/cluster-pods.png`, `calico-pod-cidr-confirmation.png` | Calico configured for VXLAN, pod CIDR `10.244.0.0/16` distinct from OpenStack `10.30.0.0/24`. Verify Calico availability and actual NetworkPolicy enforcement separately if possible |
+| IaC: least-privilege security | 2 | Updated `security.tf`, infrastructure evidence 16–18 | The supplied live `openstack security group rule list` screenshot confirms no broad internal TCP/UDP ingress; TCP 22/6443/10250/5473 and UDP 4789 scoped as documented. External SSH source `172.24.4.0/24` remains broad; Typha is actually running in the screenshot. Future application NodePorts must be limited to the DevStack host |
+| Kubernetes: 3 Ready nodes + kubectl | 4 | `kubernetes/README.md`, `kubernetes/evidence/three-nodes-read.png` | Directly inspected `kubectl get nodes -o wide` screenshot showing john, denzel, keza all `Ready`; second post-hardening screenshot confirms all three still `Ready` |
+| Kubernetes: NetworkPolicy-capable CNI + nonoverlapping CIDR | 2 | `kubernetes/calico-installation.yaml`, `kubernetes/evidence/cluster-pods.png`, `calico-pod-cidr-confirmation.png` | Direct screenshot shows `10.244.0.0/16` effective pod CIDR and all displayed Calico/kube-system pods Running; distinct from OpenStack `10.30.0.0/24`. A **deny/allow NetworkPolicy enforcement demonstration** is not included |
 
 **Total of these detailed rubric maxima: 25 points.** These are not the actual checkpoint marks; other scoring categories are for later phases.
 
@@ -30,9 +30,9 @@
 
 ## Items that cannot be fixed by documentation edits alone
 
-1. **Keza:** inspect screenshot content and show `kubectl get nodes -o wide` with john, denzel and keza all Ready; `kubectl get pods -A` with healthy system/Calico pods; `kubectl get tigerastatus` reporting Calico Available, no degradation. Confirm effective pod CIDR and, if feasible, NetworkPolicy enforcement.
-2. **Aroma:** confirm post-hardening `terraform plan` shows no further changes, and API/SSH and cross-node networking still work. Preserve real screenshots; avoid sharing Terraform state/credentials. Recheck least-privilege SSH and whether Typha needs its port; do not open NodePorts to the public internet.
-3. **Denzel:** check team members' screenshots are legible and sanitized; make sure each teammate has attributable commits. Updated strategy, recovery steps and project checklists are in `docs/`. The course expects **peer-reviewed PRs**; recent PRs were merged without recorded GitHub review submissions. Ask another team member to inspect changes and record review comments/acknowledgment.
+1. **Keza:** screenshots have now been visually inspected: three nodes Ready, running system/Calico pods and effective CIDR confirmed; a fresh `kubectl get tigerastatus` showing Available/not degraded, and an isolated deny/allow NetworkPolicy enforcement test would provide additional strength but must be done by the authorized operator.
+2. **Aroma:** supplied screenshots confirm live hardened rules, three Ready nodes and successful `kubectl exec nettest-keza -- wget` with `cross-node-ok`. The test demonstrates pod reachability but pod placement is not shown, so inter-node routing is not independently confirmed from that image. **Request a fresh post-hardening `terraform plan` from his authenticated stack session**: the provided no-change screenshot still tracks the old internal all-ports rules. Preserve real screenshots, do not share state/credentials or open NodePorts publicly, and narrow SSH access when feasible.
+3. **Denzel:** the seven provided screenshots were directly inspected and show readable terminal outputs without visible passwords, tokens or private keys. Additional repository screenshots not directly supplied still need inspection. Updated strategy, recovery steps and project checklists are in `docs/`. The course expects **peer-reviewed PRs**; recent PRs were merged without recorded GitHub review submissions. Ask another team member to inspect changes and record review comments/acknowledgment.
 4. **Submission:** inspect the **Canvas Milestone 1 submission instructions**, because the project PDF states phase and date but does not specify a dedicated checkpoint attachment type. Submit through the prescribed channel; merging GitHub is not submission.
 
 ## Submission aid
@@ -45,4 +45,4 @@ Confirm the public **Azure host** IP remains static and send it to the TA by **1
 
 ## Important distinction
 
-The repository documents successful deployment and checks, but an independent rerun of Terraform on a fresh cloud and an independent live Kubernetes query were **not** performed during this GitHub audit. Do not present this audit as evidence of those actions.
+The repository documents successful deployment; supplied screenshots visibly show node readiness, healthy system pods, hardened firewall rules and pod connectivity. However a fresh Terraform creation from scratch, a **post-hardening no-change plan**, a demonstrated NetworkPolicy deny/allow test and an independent live Kubernetes query were **not** performed during this audit. Do not present this audit as evidence of those actions.
