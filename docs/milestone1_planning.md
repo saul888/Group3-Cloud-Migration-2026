@@ -31,7 +31,7 @@ A **rollback** means going back to a working setup.
 ## 4. Create the OpenStack network using code — Aroma
 Use **Terraform or Heat** to create the networks, subnets, router and security groups (firewall rules). Only the connections we need should be allowed. Show that the code created these resources, not manual steps in Horizon.
 
-## 5. Create three virtual computers and a Floating IP — Aroma
+## 5. Create three virtual computers and a Floating IP — John
 Use the same Terraform/Heat setup to create **three VMs named after team members** and a **Floating IP** for access. Show the successful deployment and that the VMs are working.
 
 ## 6. Set up Kubernetes — Keza
