@@ -11,8 +11,8 @@ Migrate a web application from a legacy MySQL setup to a Kubernetes-based deploy
 | Member | Actual Milestone 1 responsibility | Evidence |
 |---|---|---|
 | John | OpenStack, Terraform, networking, security groups, 3 VMs, Floating IP | [`infrastructure/terraform/`](infrastructure/terraform/), [PR #6](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/6) |
-| Keza | kubeadm control plane and workers, Calico VXLAN, cluster validation | [`kubernetes/`](kubernetes/), [PR #5](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/5) |
-| Denzel | Migration strategy, risks, rollback, GitHub integration, documentation and evidence | [`docs/`](docs/), [PR #1](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/1) |
+| Uwimbabazi Keza | kubeadm control plane and workers, Calico VXLAN, cluster validation | [`kubernetes/`](kubernetes/), [PR #5](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/5) |
+| Denzel Mboya | Migration strategy, risks, rollback, GitHub integration, documentation and evidence | [`docs/`](docs/), [PR #1](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/1) |
 
 All three members have attributable GitHub commits. The course also requires teammate-reviewed PRs; outstanding review records are flagged in the [submission checklist](docs/evidence_checklist.md). Every member must understand the deployment for the final presentation.
 
@@ -21,7 +21,7 @@ All three members have attributable GitHub commits. The course also requires tea
 ## Repository layout
 - [`docs/`](docs/) — milestone strategy, risk assessment, rollback, team coordination and final submission audit
 - [`infrastructure/`](infrastructure/) — John's OpenStack templates and configuration
-- [`kubernetes/`](kubernetes/) — Keza's installation scripts and configuration
+- [`kubernetes/`](kubernetes/) — Uwimbabazi Keza's installation scripts and configuration
 - [`evidence/`](evidence/) — sanitized screenshots and command outputs
 - [`application/`](application/) — future-phase application and database migration code
 
