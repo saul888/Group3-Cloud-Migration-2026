@@ -10,7 +10,7 @@ Migrate a web application from a legacy MySQL setup to a Kubernetes-based deploy
 ## Team ownership
 | Member | Area | Working branch |
 |---|---|---|
-| Aroma | OpenStack, Terraform/Heat, networking, router, security groups, 3 VMs, Floating IP | `feature/openstack-iac` |
+| John | OpenStack, Terraform/Heat, networking, router, security groups, 3 VMs, Floating IP | `feature/openstack-iac` |
 | Keza | Kubernetes control plane + two workers, Calico/Cilium, cluster validation | `feature/kubernetes-cluster` |
 | Denzel | Strategy, risks, rollback, GitHub integration, documentation, evidence | `docs/milestone1-planning` |
 
