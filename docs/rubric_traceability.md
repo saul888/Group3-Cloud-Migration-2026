@@ -6,9 +6,9 @@ This page maps the exact requirements to responsible team members and evidence. 
 
 | Criterion | Max points | What earns full credit | Owner | Evidence / status |
 |---|---:|---|---|---|
-| **Planning: Migration Strategy** | **3** | Approach clearly **defined and justified for both Kubernetes/platform and database** | Denzel | [Strategy](milestone1_planning.md) present in main; final NoSQL selection/justification can be sharpened |
-| **Planning: Risk Assessment** | **3** | **3–5 migration-specific risks**, each with impact and concrete mitigation | Denzel | [Five-risk table](milestone1_planning.md) present in main |
-| **Planning: Rollback Plan** | **3** | Concrete actions for **OpenStack, database and public access failures** | Denzel | [Recovery procedures](milestone1_planning.md) present in main; consider more command-level detail |
+| **Planning: Migration Strategy** | **3** | Approach clearly **defined and justified for both Kubernetes/platform and database** | Denzel | [Expanded strategy](milestone1_planning.md) now explains Terraform/OpenStack/K8s and proposes MongoDB with transformation/reconciliation; team NoSQL choice awaits confirmation |
+| **Planning: Risk Assessment** | **3** | **3–5 migration-specific risks**, each with impact and concrete mitigation | Denzel | [Five-risk table](milestone1_planning.md) rewritten with specific impact and mitigation |
+| **Planning: Rollback Plan** | **3** | Concrete actions for **OpenStack, database and public access failures** | Denzel | [Recovery procedures](milestone1_planning.md) now include failure triggers, named owners, concrete checks, review gates and rollback success criteria |
 | **IaC: Template Deploys Cleanly** | **4** | Heat/Terraform deploys entire infrastructure in **one reproducible run** with no manual Horizon steps | Aroma | Terraform source, validation and zero-change plan screenshots in `evidence/milestone1/infrastructure/`; fresh single-run recreation not independently witnessed |
 | **IaC: Networks, Subnets & Router** | **2** | All networks, subnets and router created by the template and working | Aroma | Terraform-created network/subnet/router evidence in `evidence/milestone1/infrastructure/` |
 | **IaC: VMs & Floating IP** | **2** | All 3 member-named VMs **and** Floating IP created by template | Aroma | Three named VM/Floating IP screenshots in `evidence/milestone1/infrastructure/` |
@@ -19,7 +19,7 @@ This page maps the exact requirements to responsible team members and evidence. 
 **Target evidence covered here:** 25 detailed rubric points (9 planning + 10 IaC + 6 cluster/CNI). This is a traceability aid for the Phase 1–2 portion of the detailed final rubric, **not** a statement that Milestone 1 is separately graded out of 25 or already complete.
 
 ## Rubric alignment notes
-- Planning 3/3 is **possible on paper** only after platform **and** database method are confirmed and justified in the final reviewed document; a draft is not an instructor score.
+- Planning section now covers platform and proposed database methods with a detailed rationale. MongoDB is a **proposal pending team choice**; the document does not claim database migration already occurred. This is not an instructor score.
 - Planning 3/3 for risks requires each risk to be specifically tied to **this** migration, with impact and a specific mitigation; a generic hazard list is insufficient.
 - Planning 3/3 for rollback requires **OpenStack, database, and public access** cases. Covering only two loses rubric credit even if public access is implemented in a later phase.
 - The IaC rubric explicitly requires resources created via **Heat/Terraform**, not manual Horizon screenshots alone.
@@ -27,9 +27,9 @@ This page maps the exact requirements to responsible team members and evidence. 
 - For the CNI criterion, use Calico/Cilium or another NetworkPolicy-capable option, not only a functional overlay like Flannel.
 - The detailed rubric includes **additional criteria for future phases** (NoSQL, data migration, HTTPS, monitoring, HPA, Docker Scout, contribution evidence, final report/presentation). Those should not be mistaken for Milestone 1 deliverables.
 
-## Evidence to request before marking Milestone 1 complete
-1. **Aroma:** IaC template with successful creation log; full OpenStack resource listings, instance names, Floating IP and security group rules, and practical reachability tests.
-2. **Keza:** sanitized installation steps and exact `kubectl get nodes -o wide`, `kubectl get pods -A`, CNI details and non-overlapping CIDRs.
-3. **Denzel:** planning PR reviewed and merged, links to real screenshots/logs, confirmed team decisions and submission package required by the instructor.
+## Remaining proof and submission actions
+1. **Aroma:** validate that uploaded screenshots clearly demonstrate post-hardening tests; supply original apply log only if it exists, without risking the live infrastructure; verify precise SSH source and Calico Typha requirements.
+2. **Keza:** visually verify the committed readiness/Calico screenshot contents or provide a fresh safe read-only cluster check; ideally document NetworkPolicy enforcement.
+3. **Denzel:** obtain genuine teammate reviews, confirm MongoDB choice, check all images for secrets and submit via the actual Canvas checkpoint rather than assuming a GitHub merge is a submission.
 
-**Current status (16 Nov):** Planning, Terraform security updates, and Kubernetes files/screenshots merged in main. An independent end-to-end recreation and screenshot-content inspection are outstanding. See [final submission audit](milestone1_submission_audit.md).
+**Current status (16 Nov):** Expanded planning, Terraform/security updates, and Kubernetes files/screenshots are present on the documentation-completion branch and previous implementation merges are in main. Screenshot-content inspection, independent end-to-end recreation, formal reviews, and actual Canvas upload remain to verify. See [final submission audit](milestone1_submission_audit.md) and [submission guide](milestone1_submission_guide.md).

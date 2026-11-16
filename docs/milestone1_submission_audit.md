@@ -7,9 +7,9 @@
 
 | Detailed rubric criterion | Maximum | Evidence in main | Assessment / limitation |
 |---|---:|---|---|
-| Planning: migration strategy | 3 | `docs/milestone1_planning.md` and `docs/team_coordination.md` | Describes Kubernetes/IaC and MySQL-to-NoSQL refactoring, but team should explicitly settle MongoDB vs Cassandra and strengthen comparative justification |
-| Planning: 3–5 specific risks | 3 | `docs/milestone1_planning.md` five-risk table | Five risks with impacts and mitigations are documented |
-| Planning: actionable rollback | 3 | `docs/milestone1_planning.md` | OpenStack/database/public access cases covered; restoration instructions can be strengthened with command-level tests and decision thresholds |
+| Planning: migration strategy | 3 | `docs/milestone1_planning.md` and `docs/team_coordination.md` | Expanded platform and MySQL-to-NoSQL strategy includes rationale, mapping and reconciliation; MongoDB proposed, team decision still pending |
+| Planning: 3–5 specific risks | 3 | `docs/milestone1_planning.md` five-risk table | Five risks revised to cover Azure/DevStack capacity, Calico, ETL consistency, public TLS and shared credentials/state, with impact and mitigation |
+| Planning: actionable rollback | 3 | `docs/milestone1_planning.md` | OpenStack, Kubernetes, database and public access rollback procedures strengthened with triggers, owner controls, checks and recovery gates |
 | IaC: reproducible Terraform deployment | 4 | `infrastructure/terraform/*.tf`, `evidence/milestone1/infrastructure/01-terraform-validation.png`, `02-terraform-plan.png`, `13-terraform-plan-reverification.png` | Valid Terraform and zero-change plan reported; **not independently proof of a clean single-run creation from scratch** |
 | IaC: network/subnet/router | 2 | `network.tf`, infrastructure evidence 04a/04b/05 | Created in Terraform and recorded in screenshots |
 | IaC: 3 named VMs and Floating IP | 2 | `compute.tf`, `floating-ip.tf`, infrastructure evidence 03/07/08–11 | Named john/denzel/keza, Floating IP associated with john; prior Horizon evidence also exists |
@@ -28,12 +28,16 @@
 - Kubernetes instructions/CNI: `kubernetes/README.md`, `kubernetes/calico-installation.yaml`, `kubernetes/scripts/`.
 - Kubernetes screenshots: `kubernetes/evidence/`.
 
-## Must check before marking ready to submit
+## Items that cannot be fixed by documentation edits alone
 
-1. **Keza:** show `kubectl get nodes -o wide` with john, denzel and keza all Ready; `kubectl get pods -A` with healthy system/Calico pods; `kubectl get tigerastatus` reporting Calico Available, no degradation. Confirm effective pod CIDR and, if feasible, NetworkPolicy enforcement.
+1. **Keza:** inspect screenshot content and show `kubectl get nodes -o wide` with john, denzel and keza all Ready; `kubectl get pods -A` with healthy system/Calico pods; `kubectl get tigerastatus` reporting Calico Available, no degradation. Confirm effective pod CIDR and, if feasible, NetworkPolicy enforcement.
 2. **Aroma:** confirm post-hardening `terraform plan` shows no further changes, and API/SSH and cross-node networking still work. Preserve real screenshots; avoid sharing Terraform state/credentials. Recheck least-privilege SSH and whether Typha needs its port; do not open NodePorts to the public internet.
-3. **Denzel:** check team members' screenshots are legible and sanitized; make sure each teammate has attributable commits. The course expects **peer-reviewed PRs**; recent PRs were merged without recorded GitHub review submissions. Ask another team member to inspect changes and record review comments/acknowledgment.
+3. **Denzel:** check team members' screenshots are legible and sanitized; make sure each teammate has attributable commits. Updated strategy, recovery steps and project checklists are in `docs/`. The course expects **peer-reviewed PRs**; recent PRs were merged without recorded GitHub review submissions. Ask another team member to inspect changes and record review comments/acknowledgment.
 4. **Submission:** inspect the **Canvas Milestone 1 submission instructions**, because the project PDF states phase and date but does not specify a dedicated checkpoint attachment type. Submit through the prescribed channel; merging GitHub is not submission.
+
+## Submission aid
+
+See [Milestone 1 submission guide](milestone1_submission_guide.md) for a compact file manifest, evidence links, Canvas submission checks and a sample truthful cover note. This audit cannot prove a Canvas upload has occurred.
 
 ## Next deadline
 
