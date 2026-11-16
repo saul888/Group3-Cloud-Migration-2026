@@ -40,6 +40,6 @@ Use **kubeadm** or a similar tool to create **one control-plane node and two wor
 ## 7. Check Kubernetes networking and health — Keza
 Install **Calico or Cilium** so network safety rules (**NetworkPolicy**) can work. Make sure the Kubernetes pod network does **not overlap** OpenStack network addresses. Run `kubectl get nodes` and show **all three nodes as Ready**.
 
-**What we will submit for checking:** Denzel's plan, risks and rollback steps; Aroma's Terraform/Heat files and real OpenStack results; Keza's Kubernetes setup files and real `Ready` results. We will keep the evidence in GitHub.
+**What we will submit for checking:** Denzel's plan, risks and rollback steps; John's Terraform/Heat files and real OpenStack results; Keza's Kubernetes setup files and real `Ready` results. We will keep the evidence in GitHub.
 
 **Based on:** *Fall26_04-646A_Final_Exam_Project-1.pdf* and *Final Exam Project 2026.pdf*.
