@@ -16,8 +16,10 @@ Migrate a web application from a legacy MySQL setup to a Kubernetes-based deploy
 
 Every member must make their own attributable commits and participate in a reviewed pull request; each must understand the full deployment for the final presentation.
 
+**Milestone 1 status (16 Nov):** Planning, Terraform, security hardening, Kubernetes configuration and screenshot evidence have been merged. See [the final submission audit](docs/milestone1_submission_audit.md) for remaining checks and verification caveats.
+
 ## Repository layout
-- [`docs/`](docs/) — milestone strategy, risk assessment, rollback and team coordination (pending review on `docs/milestone1-planning`)
+- [`docs/`](docs/) — milestone strategy, risk assessment, rollback, team coordination and final submission audit
 - [`infrastructure/`](infrastructure/) — John's OpenStack templates and configuration
 - [`kubernetes/`](kubernetes/) — Keza's installation scripts and configuration
 - [`evidence/`](evidence/) — sanitized screenshots and command outputs
