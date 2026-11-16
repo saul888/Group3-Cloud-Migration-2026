@@ -17,12 +17,12 @@
 | Final gap assessment | [docs/milestone1_submission_audit.md](milestone1_submission_audit.md) | Distinguishes verified code from unverified visual/live results and remaining tasks |
 | Individual contributions | [docs/team_coordination.md](team_coordination.md) | Actual team roles, GitHub identities, files and PRs |
 
-## Five-minute submission sequence (Denzel)
+## Five-minute submission sequence (Denzel Mboya)
 
 1. **Confirm the Canvas Milestone 1 checkpoint.** The supplied assignment documents give the required phases/date but **do not specify a separate checkpoint file format or upload form**. Read the actual Canvas instructions, including whether a PDF, ZIP, GitHub URL or combined deliverable is required.
 2. Open [the repository main branch](https://github.com/saul888/Group3-Cloud-Migration-2026/tree/main) and the screenshots. **Seven requested PNGs have now been directly inspected**: three Ready nodes, healthy system/Calico pods, effective `10.244.0.0/16` CIDR, hardened rules and pod connectivity are visibly supported. Check any other uploaded screenshots for readability and personal credentials, access tokens or secret-bearing configs.
-3. Request the latest actual read-only cluster results from Keza: `kubectl get nodes -o wide` (john/denzel/keza all `Ready`), `kubectl get pods -A`, and `kubectl get tigerastatus` (Calico `AVAILABLE=True`, not degraded).
-4. The screenshot of **live hardened security rules** and the screenshot of three Ready nodes **after hardening** have been inspected. However, the uploaded `13-terraform-plan-reverification.png` still lists the old `internal_tcp`/`internal_udp` rules, so request a **fresh authenticated post-hardening** `terraform plan -no-color` if possible. Never run apply/destroy to collect this evidence.
+3. Request the latest actual read-only cluster results from Uwimbabazi Keza: `kubectl get nodes -o wide` (john/denzel/keza all `Ready`), `kubectl get pods -A`, and `kubectl get tigerastatus` (Calico `AVAILABLE=True`, not degraded).
+4. The screenshot of **live hardened security rules** and the screenshot of three Ready nodes **after hardening** have been inspected. However, the uploaded `13-terraform-plan-reverification.png` still lists the old `internal_tcp`/`internal_udp` rules, so John Akech has now uploaded `19-terraform-post-hardening-plan.png` to main; inspect it for an authenticated `No changes` result against the hardened rules. Never run apply/destroy to collect this evidence.
 5. If Canvas asks for source files, download the repository **Code → Download ZIP**, inspect the archive to ensure it contains `docs/`, `infrastructure/`, `kubernetes/` and `evidence/` but **no Terraform state, private keys or kubeconfig secrets**. If a PDF is required, prepare it according to the instructor's instructions; don't assume a ZIP is the prescribed file.
 6. **Submit via the Canvas assignment/checkpoint** and verify the confirmation/receipt is present. Merely merging changes to GitHub does **not** submit to Canvas.
 
