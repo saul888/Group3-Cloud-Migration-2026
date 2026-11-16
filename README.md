@@ -10,7 +10,7 @@ Migrate a web application from a legacy MySQL setup to a Kubernetes-based deploy
 ## Team ownership
 | Member | Actual Milestone 1 responsibility | Evidence |
 |---|---|---|
-| Aroma / John | OpenStack, Terraform, networking, security groups, 3 VMs, Floating IP | [`infrastructure/terraform/`](infrastructure/terraform/), [PR #6](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/6) |
+| John | OpenStack, Terraform, networking, security groups, 3 VMs, Floating IP | [`infrastructure/terraform/`](infrastructure/terraform/), [PR #6](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/6) |
 | Keza | kubeadm control plane and workers, Calico VXLAN, cluster validation | [`kubernetes/`](kubernetes/), [PR #5](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/5) |
 | Denzel | Migration strategy, risks, rollback, GitHub integration, documentation and evidence | [`docs/`](docs/), [PR #1](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/1) |
 
