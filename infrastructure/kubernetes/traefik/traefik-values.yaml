@@ -1,0 +1,41 @@
+# Group 3 - Milestone 2
+# Traefik Helm chart: 42.4.1
+
+deployment:
+  replicas: 1
+
+service:
+  spec:
+    type: NodePort
+
+ports:
+  web:
+    nodePort: 30080
+    expose:
+      default: true
+  websecure:
+    nodePort: 30443
+    expose:
+      default: true
+
+ingressClass:
+  enabled: true
+  name: traefik
+  isDefaultClass: false
+
+providers:
+  kubernetesIngress:
+    enabled: true
+  kubernetesGateway:
+    enabled: false
+
+gateway:
+  enabled: false
+
+api:
+  dashboard: false
+  insecure: false
+
+ingressRoute:
+  dashboard:
+    enabled: false

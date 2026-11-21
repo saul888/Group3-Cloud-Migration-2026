@@ -1,0 +1,9 @@
+# Group 3 - HTTPS TCP passthrough to Kubernetes Traefik
+frontend group3_https_in
+    bind *:443
+    mode tcp
+    default_backend group3_traefik_tls
+
+backend group3_traefik_tls
+    mode tcp
+    server traefik 172.24.4.107:30443 check

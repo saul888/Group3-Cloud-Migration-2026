@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: group3-staging-cert
+  namespace: traefik
+spec:
+  secretName: group3-staging-tls
+  issuerRef:
+    name: letsencrypt-staging
+    kind: ClusterIssuer
+  dnsNames:
+    - app.team3.group9.xyz
+    - monitor.team3.group9.xyz

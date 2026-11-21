@@ -77,3 +77,25 @@ resource "openstack_networking_secgroup_rule_v2" "calico_vxlan" {
   remote_ip_prefix  = "10.30.0.0/24"
   security_group_id = openstack_networking_secgroup_v2.k8s.id
 }
+
+# Traefik HTTP NodePort - accessible only from the DevStack host
+resource "openstack_networking_secgroup_rule_v2" "traefik_http" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 30080
+  port_range_max    = 30080
+  remote_ip_prefix  = "172.24.4.1/32"
+  security_group_id = openstack_networking_secgroup_v2.k8s.id
+}
+
+# Traefik HTTPS NodePort - accessible only from the DevStack host
+resource "openstack_networking_secgroup_rule_v2" "traefik_https" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 30443
+  port_range_max    = 30443
+  remote_ip_prefix  = "172.24.4.1/32"
+  security_group_id = openstack_networking_secgroup_v2.k8s.id
+}
