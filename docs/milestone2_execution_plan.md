@@ -2,7 +2,7 @@
 
 **Course:** CMU Africa 04-646A (Fall 2026)  
 **Due:** Monday, **23 November 2026** — Phases 3 and 4.  
-**People:** Denzel Mboya (integration and legacy/ETL evidence), John Akech (DevStack, OpenStack networking, public forwarding and DNS coordination), Uwimbabazi Keza (Kubernetes, StatefulSet, ingress and cert-manager).  
+**Agreed team ownership (John Akech's allocation, 21 Nov):** **Denzel Mboya** owns the legacy MySQL application, application refactoring, MySQL-to-NoSQL migration, and reconciliation evidence. **Uwimbabazi Keza** owns the MongoDB/Cassandra Kubernetes replica set, persistent storage, and Kubernetes deployment. **John Akech** owns public access, Azure/OpenStack networking, maintained ingress, DNS, cert-manager, and HTTPS certificates. All three coordinate integration points, perform end-to-end tests, and review one another's PRs before merging.  
 **Status at kickoff (21 November):** Milestone 1 Kubernetes/Terraform assets are in `main`. The `application/` directory has only a placeholder README. Nothing in this document implies Phase 3–4 services are currently installed or working.
 
 ## Blocking checks before changing the live cluster
@@ -23,7 +23,9 @@
 
 ## Phase 3 — Application and database migration
 
-### A. Genuine legacy MySQL baseline — Denzel + application owner (first)
+**Handoff contract:** Denzel gives Keza an image name:version, required environment variable names, startup/readiness path, app container port and an expected MongoDB connection URI format (without secret values). Keza gives Denzel verified MongoDB service DNS, replica-set name, permitted secret key names, namespace, storage/PVC status and an authorized test connection. Both sign off on a read/write test before declaring the phase complete.
+
+### A. Genuine legacy MySQL baseline — Denzel (first)
 
 - [ ] Start the original working **MySQL** version of Flash Tans (or the approved replacement).
 - [ ] In its actual UI, add **three distinct products** with `Team 3` in the names. Each requires a price, description and stock quantity. Write down the three values; don't create them with SQL.
@@ -32,7 +34,7 @@
 - [ ] Capture source-table row counts for every table migrated (users/products/orders as applicable). Save the read-only SQL and its output, without secrets.
 - [ ] **Do not execute ETL until A/B/counts are captured.**
 
-### B. Three-member MongoDB replica set — Keza + Denzel
+### B. Three-member MongoDB replica set — Keza (Denzel verifies application integration after handoff)
 
 - [ ] Identify and test a working Kubernetes **StorageClass** and per-replica PVC provisioning on OpenStack.
 - [ ] Deploy MongoDB as a 3-replica **StatefulSet**, headless Service and persistent volumes. Avoid one standalone `mongod` Pod.
@@ -41,19 +43,19 @@
 - [ ] Perform a controlled read/write from an authorized client. Preserve logs and sanitized screenshots.
 - [ ] Be careful about CPU/memory quotas, anti-affinity, data-directory permissions, and OpenStack volume lifecycle. Do not claim node failure tolerance without test evidence.
 
-### C. App refactor and ETL — Denzel + app owner
+### C. App refactor and ETL — Denzel (Keza owns Kubernetes deployment)
 
 - [ ] Change the application data access layer to MongoDB documents (models, queries, env vars). Pin the new container image to a versioned tag, **never `:latest`**.
 - [ ] Build and push the image to an authorized Docker Hub account, documenting the exact image/tag and digest.
 - [ ] Write an **idempotent** migration script reading MySQL, including the three Team 3 items, transforming to JSON/BSON, and writing to MongoDB.
 - [ ] Print a clear reconciliation report: rows read vs MongoDB documents written **per table/collection**, plus errors, duplicates and unmatched IDs.
 - [ ] Verify three Team 3 items appear and retain their values; demonstrate app read/write against MongoDB.
-- [ ] Deploy the versioned image and configuration into Kubernetes; use Secrets for credentials.
-- [ ] Demonstrate self-healing by safely deleting a **test application Pod** and seeing its owning Deployment recreate it (don't delete MongoDB PVCs). Record screenshot.
+- [ ] **Denzel:** commit the versioned app image reference and deployment environment-variable/Secret *interface*; **Keza:** apply and validate the app's Kubernetes Deployment, Service, and real Secrets without committing credentials.
+- [ ] **Keza + Denzel:** demonstrate self-healing by safely deleting an application Pod under a Deployment and seeing it recreated (never delete MongoDB PVCs). Denzel captures evidence for the report.
 
 ## Phase 4 — Ingress, public HTTPS and Grafana hostname
 
-### A. Ingress setup — Keza
+### A. Ingress setup — John (Keza provides Kubernetes routing/deployment handoff)
 
 - [ ] Install a **maintained** ingress controller or Gateway API implementation, e.g. **Traefik**, using a compatible pinned release. The assignment explicitly prohibits retired community `ingress-nginx`.
 - [ ] Expose the HTTP and HTTPS data paths via NodePorts such as `30080` and `30443`, after capacity and security review.
@@ -66,14 +68,23 @@
 - [ ] Implement **TCP 443 passthrough** (e.g. HAProxy) to the ingress HTTPS NodePort; do not terminate TLS at the Azure edge. Back up configuration before any edits and validate configurations before reload.
 - [ ] Use Terraform to restrict OpenStack ingress NodePorts to **DevStack host source only**; inspect `terraform plan` before any authorized apply, coordinate with Keza so the cluster remains Ready. Distinguish Azure IP from OpenStack internal Floating IP `172.24.4.107`.
 
-### C. Certificates and validation — Keza + John + Denzel
+### C. Certificates and validation — John (Keza provides cluster access; Denzel validates application HTTPS)
 
-- [ ] Install compatible pinned cert-manager and define `letsencrypt-staging` and `letsencrypt-prod` ClusterIssuers using HTTP-01.
+- [ ] **John:** install compatible pinned cert-manager and define `letsencrypt-staging` and `letsencrypt-prod` ClusterIssuers using HTTP-01, coordinating Kubernetes access with Keza.
 - [ ] Test public port 80 and both DNS records **before** asking Let's Encrypt for certificates. The ACME challenge must reach the correct ingress route from the internet.
 - [ ] Request and validate **staging** certificates first. Only then request production certificates, minimizing ACME rate-limit risk.
 - [ ] Show `kubectl get certificate -A` with `READY=True` for app and monitor, correct certificate issuer, and real browser evidence of valid HTTPS for both.
 - [ ] Redirect HTTP to HTTPS; verify hostnames, correct routes, and Horizon protection.
 - [ ] **Note:** Grafana installation is specified in Phase 5 but the monitor hostname and TLS are required here. Record any sequencing gap rather than claiming monitor HTTPS works without a backend.
+
+## Completion accountability (not assuming work is done)
+
+| Owner | Must supply for integration signoff |
+| --- | --- |
+| **Denzel Mboya — legacy app + ETL** | Actual MySQL UI and SQL screenshots showing the three Team 3 items, source row counts, runnable migration script, per-table/collection reconciliation, documented application refactor and versioned Docker Hub image, live migrated item values |
+| **Uwimbabazi Keza — K8s database + deployment** | Three-member running MongoDB replica set with PVCs and member status, DNS+Secret interface, app Deployment/Service connected to DB, application read/write and safe self-healing demonstration, sanitized command/screenshots |
+| **John Akech — ingress + HTTPS** | Verified static Azure IP/TA DNS mappings, hardened NodePort sources, public routing and TLS passthrough, staging then production Let's Encrypt certificate proof for app and monitor, browser HTTPS+HTTP redirect results, no public Horizon |
+| **All three — final integration** | A complete end-to-end tested path UI -> ingress HTTPS -> K8s app -> MongoDB; three migrated items; mutually reviewed PRs; Canvas milestone receipt |
 
 ## Evidence, code review, and submission
 
