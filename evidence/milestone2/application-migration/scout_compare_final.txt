@@ -1,0 +1,83 @@
+    i New version 1.30.0 available (installed version is 1.24.0) at https://github.com/docker/scout-cli
+    ! 'docker scout compare' is experimental and its behaviour might change in the future
+    v SBOM of image already cached, 123 packages indexed
+    v SBOM of image already cached, 123 packages indexed
+    ...Evaluating policies
+    v Policy evaluation completed
+    ...Evaluating policies
+    v Policy evaluation completed
+
+
+  ## Overview
+
+                     Ôöé               Analyzed Image               Ôöé                Comparison Image
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔö╝ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔö╝ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+   Target            Ôöé  team3-flashtans-mongo:test-v2.0.3-secure  Ôöé  team3-flashtans-mongo:test-v2.0.2-distroless
+     digest          Ôöé  57ffb73c364b                              Ôöé  14208ea319df
+     tag             Ôöé  test-v2.0.3-secure                        Ôöé  test-v2.0.2-distroless
+     platform        Ôöé linux/amd64                                Ôöé linux/amd64
+     vulnerabilities Ôöé    0C     0H     0M     0L                 Ôöé    0C     0H     1M     0L
+                     Ôöé                  -1                        Ôöé
+     size            Ôöé 58 MB (+388 B)                             Ôöé 58 MB
+     packages        Ôöé 123                                        Ôöé 123
+                     Ôöé                                            Ôöé
+   Base image        Ôöé  distroless/cc-debian13:latest             Ôöé  distroless/cc-debian13:latest
+     tags            Ôöé also known as                              Ôöé also known as
+                     Ôöé                                            Ôöé
+     vulnerabilities Ôöé    0C     0H     0M     0L                 Ôöé    0C     0H     0M     0L
+
+
+  ## Environment Variables
+
+
+      NODE_ENV=production
+      PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+
+
+
+  ## Config
+
+
+      3000/tcp=
+      cmd=server.js
+      entrypoint=/nodejs/bin/node
+      user=65532
+      workdir=/app
+
+
+
+  ## Policies
+
+
+  0 improved, 0 worsened
+  Health score  Analyzed  B  (78%)  Comparison  B  (78%)
+
+    Policy                                       Analyzed  Comparison  Change
+
+    Default non-root user                        v         v                   No Change
+    No copyleft licenses                         ! 31      ! 31                No Change
+    No fixable critical or high vulnerabilities  v         v                   No Change
+    No high-profile vulnerabilities              v         v                   No Change
+    No outdated base images                      v         v                   No Change
+    No unapproved base images                    v         v                   No Change
+    Supply chain attestations                    ! 2       ! 2                 No Change
+
+      View policy details ÔåÆ docker scout policy team3-flashtans-mongo:test-v2.0.3-secure
+
+
+  ## Packages and Vulnerabilities
+
+
+    ÔÄî    1 packages changed (Ôåæ 1 upgraded, Ôåô 0 downgraded)
+       120 packages unchanged
+
+
+    - 1 vulnerability removed
+
+
+     Package  Type  Version  Compared Version
+
+  Ôåæ  uuid     npm   11.1.1   9.0.1
+     ÔööÔöÇ  -  MEDIUM       CVE-2026-41907  [https://scout.docker.com/v/CVE-2026-41907?s=github&n=uuid&t=npm&vr=%3C11.1.1]
+                         6.3  Improper Validation of Specified Index, Position, or Offset in Input
