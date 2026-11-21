@@ -135,11 +135,10 @@ Production certificates have not yet been issued.
 
 ## Evidence
 
-Screenshots are stored in:
+The screenshots documenting the actual infrastructure configuration
+and verification results are available here:
 
-evidence/milestone2/public-access/
-
-The screenshots document actual configuration and verification results.
+[View Phase 4 verification screenshots](../../evidence/milestone2/public-access/)
 
 ## Security Notes
 
