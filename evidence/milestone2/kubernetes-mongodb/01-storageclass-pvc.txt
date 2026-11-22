@@ -1,0 +1,6 @@
+NAME                PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+local-path-retain   rancher.io/local-path   Retain          WaitForFirstConsumer   false                  21m
+NAME             STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS        VOLUMEATTRIBUTESCLASS   AGE
+data-mongodb-0   Bound    pvc-ff0ac305-9881-4f29-acb5-b3d482ed669a   5Gi        RWO            local-path-retain   <unset>                 3m44s
+data-mongodb-1   Bound    pvc-e09da6a5-b641-4764-be8f-aea6860d8bcd   5Gi        RWO            local-path-retain   <unset>                 3m44s
+data-mongodb-2   Bound    pvc-96822891-90da-4548-95b5-8d57e77501ed   5Gi        RWO            local-path-retain   <unset>                 3m44s

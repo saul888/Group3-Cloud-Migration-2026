@@ -1,0 +1,4 @@
+NAME        READY   STATUS    RESTARTS   AGE     IP               NODE     NOMINATED NODE   READINESS GATES
+mongodb-0   2/2     Running   0          3m44s   10.244.54.79     denzel   <none>           <none>
+mongodb-1   2/2     Running   0          3m44s   10.244.210.212   john     <none>           <none>
+mongodb-2   2/2     Running   0          3m44s   10.244.249.145   keza     <none>           <none>

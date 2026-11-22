@@ -1,0 +1,151 @@
+# Group 3 - Phase 3 - mongosh scripts mounted into every MongoDB pod at /scripts
+# They read credentials from environment variables injected from the
+# Secret "mongodb-users", so no password is ever written in this file or on a
+# command line. Run them with kubernetes/scripts/*.sh, not by hand.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mongodb-scripts
+  namespace: flashtans-db
+  labels:
+    app.kubernetes.io/name: mongodb
+    app.kubernetes.io/part-of: flashtans
+data:
+  init-replicaset.js: |
+    // One-time (but safe to re-run) replica-set and user bootstrap.
+    // Runs inside a MongoDB pod over localhost, which is what lets us use the
+    // "localhost exception" to create the very first (admin) user.
+    const env = process.env;
+    const required = ['POD_NAMESPACE', 'MONGO_REPLSET', 'MONGO_APP_DB',
+      'MONGO_ADMIN_USERNAME', 'MONGO_ADMIN_PASSWORD',
+      'MONGO_APP_USERNAME', 'MONGO_APP_PASSWORD',
+      'MONGO_MIGRATION_USERNAME', 'MONGO_MIGRATION_PASSWORD',
+      'MONGO_BACKUP_USERNAME', 'MONGO_BACKUP_PASSWORD'];
+    for (const k of required) {
+      if (!env[k]) { print('ERROR: missing environment variable ' + k); quit(1); }
+    }
+    const host = i => `mongodb-${i}.mongodb.${env.POD_NAMESPACE}.svc.cluster.local:27017`;
+    const admin = db.getSiblingDB('admin');
+    const hello = () => admin.runCommand({ hello: 1 });
+
+    // 1. Initiate the replica set exactly once.
+    if (!hello().setName) {
+      print(`[1/4] Initiating replica set ${env.MONGO_REPLSET} ...`);
+      printjson(rs.initiate({
+        _id: env.MONGO_REPLSET,
+        members: [
+          { _id: 0, host: host(0), priority: 2 }, // preferred primary
+          { _id: 1, host: host(1), priority: 1 },
+          { _id: 2, host: host(2), priority: 1 }
+        ]
+      }));
+    } else {
+      print(`[1/4] Replica set already initiated: ${hello().setName}`);
+    }
+
+    // 2. Wait until THIS member is the writable primary.
+    for (let i = 0; i < 60 && !hello().isWritablePrimary; i++) sleep(2000);
+    if (!hello().isWritablePrimary) {
+      print('ERROR: this member is not PRIMARY. Current primary: ' + hello().primary);
+      print('Re-run the wrapper script; it execs into the current primary.');
+      quit(1);
+    }
+    print('[2/4] This member is PRIMARY: ' + hello().me);
+
+    // 3. Create the root admin user (localhost exception) or log in as it.
+    let authed = false;
+    try { authed = admin.auth(env.MONGO_ADMIN_USERNAME, env.MONGO_ADMIN_PASSWORD).ok === 1; }
+    catch (e) { authed = false; }
+    if (!authed) {
+      print('[3/4] Creating admin user via the localhost exception ...');
+      admin.createUser(
+        { user: env.MONGO_ADMIN_USERNAME, pwd: env.MONGO_ADMIN_PASSWORD,
+          roles: [{ role: 'root', db: 'admin' }] },
+        { w: 'majority', wtimeout: 120000 });
+      admin.auth(env.MONGO_ADMIN_USERNAME, env.MONGO_ADMIN_PASSWORD);
+    } else {
+      print('[3/4] Admin user already exists; authenticated.');
+    }
+
+    // 4. Least-privilege users (created, or updated so passwords follow the Secret).
+    function ensureUser(user, pwd, roles) {
+      if (admin.getUser(user)) {
+        admin.updateUser(user, { pwd, roles }, { w: 'majority', wtimeout: 120000 });
+        print('      updated user ' + user);
+      } else {
+        admin.createUser({ user, pwd, roles }, { w: 'majority', wtimeout: 120000 });
+        print('      created user ' + user);
+      }
+    }
+    print('[4/4] Ensuring application, migration and backup users ...');
+    ensureUser(env.MONGO_APP_USERNAME, env.MONGO_APP_PASSWORD,
+      [{ role: 'readWrite', db: env.MONGO_APP_DB }]);
+    ensureUser(env.MONGO_MIGRATION_USERNAME, env.MONGO_MIGRATION_PASSWORD,
+      [{ role: 'readWrite', db: env.MONGO_APP_DB }]);
+    ensureUser(env.MONGO_BACKUP_USERNAME, env.MONGO_BACKUP_PASSWORD,
+      [{ role: 'backup', db: 'admin' }, { role: 'restore', db: 'admin' }]);
+    print('INIT COMPLETE');
+
+  verify-replicaset.js: |
+    // Health report + replicated write/read test. Uses the SAME style of
+    // connection string the application uses (all 3 hosts + replicaSet=rs0).
+    const env = process.env;
+    const admin = db.getSiblingDB('admin');
+    admin.auth(env.MONGO_ADMIN_USERNAME, env.MONGO_ADMIN_PASSWORD);
+    const host = i => `mongodb-${i}.mongodb.${env.POD_NAMESPACE}.svc.cluster.local:27017`;
+
+    const st = rs.status();
+    print(`== Replica set: ${st.set}   ok=${st.ok}   members=${st.members.length}`);
+    st.members.forEach(m => print(
+      `   ${m.name.padEnd(55)} ${m.stateStr.padEnd(10)} health=${m.health}  uptime=${m.uptime ?? '-'}s`));
+    const primaries = st.members.filter(m => m.stateStr === 'PRIMARY').length;
+    const secondaries = st.members.filter(m => m.stateStr === 'SECONDARY').length;
+    const healthy = primaries === 1 && secondaries === 2;
+    print(`== PRIMARY count: ${primaries}   SECONDARY count: ${secondaries}   => ${healthy ? 'HEALTHY' : 'NOT HEALTHY'}`);
+
+    const cfg = rs.conf();
+    print(`== Config version ${cfg.version}; majority needed for writes: ${Math.floor(cfg.members.length / 2) + 1} of ${cfg.members.length}`);
+
+    // Replicated write (w: majority) through a replica-set connection string.
+    const u = encodeURIComponent(env.MONGO_ADMIN_USERNAME);
+    const p = encodeURIComponent(env.MONGO_ADMIN_PASSWORD);
+    const rsUri = `mongodb://${u}:${p}@${host(0)},${host(1)},${host(2)}/?replicaSet=${env.MONGO_REPLSET}&authSource=admin`;
+    const rsConn = new Mongo(rsUri);
+    const probeId = 'group3-probe-' + new Date().toISOString();
+    rsConn.getDB('group3_smoke').probes.insertOne(
+      { _id: probeId, at: new Date() }, { writeConcern: { w: 'majority', wtimeout: 15000 } });
+    print('== Wrote probe with w:majority via replica-set URI: ' + probeId);
+
+    // Read the same document directly from a SECONDARY to prove replication.
+    const sec = st.members.find(m => m.stateStr === 'SECONDARY');
+    if (sec) {
+      const secConn = new Mongo(`mongodb://${u}:${p}@${sec.name}/?authSource=admin&directConnection=true&readPreference=secondary`);
+      let found = null;
+      for (let i = 0; i < 10 && !found; i++) {
+        found = secConn.getDB('group3_smoke').probes.findOne({ _id: probeId });
+        if (!found) sleep(500);
+      }
+      print(`== Read probe back from SECONDARY ${sec.name}: ${found ? 'FOUND' : 'NOT FOUND'}`);
+    }
+
+    // Read through the replica-set connection (goes to the PRIMARY), so this
+    // script works no matter which pod it is executed in.
+    const app = rsConn.getDB(env.MONGO_APP_DB);
+    print(`== Database ${env.MONGO_APP_DB} collection counts:`);
+    ['products', 'customers', 'orders'].forEach(c => print(`   ${c.padEnd(10)} ${app.getCollection(c).countDocuments({})}`));
+    print(`== Team 3 products: ${app.products.countDocuments({ name: /Team 3/ })}`);
+    app.products.find({ name: /Team 3/ }, { _id: 0, name: 1, price: 1, stock: 1 }).forEach(d => print('   ' + JSON.stringify(d)));
+    print(`== Users: ${rsConn.getDB('admin').getUsers().users.map(x => x.user + '[' + x.roles.map(r => r.role + '@' + r.db).join(',') + ']').join('  ')}`);
+    rsConn.getDB('group3_smoke').dropDatabase();
+
+  drop-migration-user.js: |
+    // Run after Renzel's migration + reconciliation is captured (least privilege).
+    const env = process.env;
+    const admin = db.getSiblingDB('admin');
+    admin.auth(env.MONGO_ADMIN_USERNAME, env.MONGO_ADMIN_PASSWORD);
+    if (admin.getUser(env.MONGO_MIGRATION_USERNAME)) {
+      admin.dropUser(env.MONGO_MIGRATION_USERNAME, { w: 'majority' });
+      print('Dropped user ' + env.MONGO_MIGRATION_USERNAME);
+    } else {
+      print('User ' + env.MONGO_MIGRATION_USERNAME + ' does not exist');
+    }

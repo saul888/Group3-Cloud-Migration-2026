@@ -1,0 +1,25 @@
+# Group 3 - Phase 3 - headless Service for the MongoDB StatefulSet
+# clusterIP: None -> no load-balanced virtual IP. Instead DNS returns one stable
+# name per pod:  mongodb-<N>.mongodb.flashtans-db.svc.cluster.local
+# The replica set uses those names to find its members, and the app's
+# connection string lists all three.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb
+  namespace: flashtans-db
+  labels:
+    app.kubernetes.io/name: mongodb
+    app.kubernetes.io/part-of: flashtans
+spec:
+  clusterIP: None
+  # Publish DNS records before pods are Ready, so members can reach each other
+  # while the replica set is still forming.
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/name: mongodb
+  ports:
+    - name: mongodb
+      port: 27017
+      targetPort: mongodb
+      protocol: TCP

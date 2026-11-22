@@ -1,0 +1,46 @@
+# Group 3 - throwaway test that dynamic provisioning works on john
+# (the hardest node, because it carries the control-plane taint).
+# Apply, check, then delete:  kubectl delete -f kubernetes/storage/pvc-smoke-test.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: group3-storage-test
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: smoke-pvc
+  namespace: group3-storage-test
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path-retain
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: smoke-writer
+  namespace: group3-storage-test
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: john
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+  containers:
+    - name: writer
+      image: busybox:1.37.0
+      command: ["sh", "-c", "echo GROUP3_PVC_OK > /data/proof.txt && cat /data/proof.txt && sleep 3600"]
+      volumeMounts:
+        - name: data
+          mountPath: /data
+      resources:
+        requests: { cpu: 10m, memory: 16Mi }
+        limits: { cpu: 100m, memory: 64Mi }
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: smoke-pvc

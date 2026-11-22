@@ -1,0 +1,173 @@
+# Group 3 - Phase 3 - three-member MongoDB replica set (rs0)
+# Owner: Uwimbabazi Keza
+#
+# Why a StatefulSet (not a Deployment):
+#   - stable names: mongodb-0, mongodb-1, mongodb-2 (a replica set config lists members by name)
+#   - stable storage: each pod gets ITS OWN PersistentVolumeClaim (data-mongodb-N)
+#     that follows it across restarts
+#   - ordered, predictable identity even after a pod is deleted and recreated
+#
+# CPU NOTE (22 Nov preflight): our OpenStack VMs expose a "Nehalem" CPU model
+# without AVX. MongoDB 5.0+ requires AVX, so mongod runs mongo:4.4.30 (the last
+# release line without that requirement). The admin scripts need the modern
+# "mongosh" shell, which mongo:4.4 lacks, so a small sidecar container
+# ("mongosh", from mongo:8.0.38 - only the shell runs there, not mongod) shares
+# the pod's localhost and runs /scripts/*.js. If the VMs gain AVX later, mongod
+# could move to 8.0 only via the supported upgrade path (4.4->5.0->6.0->7.0->8.0)
+# or a fresh deployment + re-migration.
+#
+# Secrets required BEFORE applying (created by kubernetes/scripts/create-mongodb-secrets.sh):
+#   mongodb-keyfile  (key: keyfile)   - shared key for member-to-member authentication
+#   mongodb-users    (MONGO_*_USERNAME / MONGO_*_PASSWORD) - database users
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongodb
+  namespace: flashtans-db
+  labels:
+    app.kubernetes.io/name: mongodb
+    app.kubernetes.io/part-of: flashtans
+spec:
+  serviceName: mongodb            # must match the headless Service -> pod DNS names
+  replicas: 3
+  podManagementPolicy: Parallel   # start all 3 at once; rs.initiate is done afterwards
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mongodb
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mongodb
+        app.kubernetes.io/part-of: flashtans
+    spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999            # "mongodb" user inside the official image
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      # We have 3 nodes but john is the control plane (tainted NoSchedule).
+      # Tolerating that taint lets one member live on each node, so losing any
+      # single VM still leaves a 2-of-3 majority.
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: mongodb
+              topologyKey: kubernetes.io/hostname   # never two members on one node
+      initContainers:
+        # mongod refuses a keyfile readable by group/others and Secret files are
+        # owned by root, so copy it into a memory-backed emptyDir with mode 0400.
+        - name: prepare-keyfile
+          image: mongo:4.4.30
+          command: ["sh", "-c", "cp /keyfile-src/keyfile /keyfile/keyfile && chmod 0400 /keyfile/keyfile"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: keyfile-src, mountPath: /keyfile-src, readOnly: true }
+            - { name: keyfile, mountPath: /keyfile }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { cpu: 100m, memory: 64Mi }
+      containers:
+        - name: mongod
+          image: mongo:4.4.30     # pinned; last MongoDB line that runs without AVX (see CPU NOTE)
+          args:
+            - --replSet=rs0                         # join replica set "rs0"
+            - --bind_ip_all                         # listen on the pod IP, not only 127.0.0.1
+            - --port=27017
+            - --keyFile=/keyfile/keyfile            # member auth; also turns on client auth
+            - --wiredTigerCacheSizeGB=0.25          # small cache for 4 GiB VMs
+            - --dbpath=/data/db
+          ports:
+            - name: mongodb
+              containerPort: 27017
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          # startup: give mongod up to 150 s to open its port (slow nested VMs)
+          startupProbe:
+            tcpSocket: { port: mongodb }
+            periodSeconds: 5
+            failureThreshold: 30
+          # liveness: only restart if the port is dead. A heavier check could
+          # kill a busy-but-healthy database, which is worse than waiting.
+          livenessProbe:
+            tcpSocket: { port: mongodb }
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          # readiness: mongod answers a real command ("ping" needs no login)
+          readinessProbe:
+            exec:
+              command: ["mongo", "--quiet", "--norc", "--eval", "db.adminCommand({ ping: 1 }).ok"]
+            periodSeconds: 15
+            timeoutSeconds: 10
+            failureThreshold: 4
+          volumeMounts:
+            - { name: data, mountPath: /data/db }
+            - { name: keyfile, mountPath: /keyfile, readOnly: true }
+        # Admin sidecar: idle until we "kubectl exec -c mongosh" to run a script.
+        # Same pod => same network namespace => 127.0.0.1:27017 is mongod, which
+        # is what allows the localhost exception for creating the first user.
+        - name: mongosh
+          image: mongo:8.0.38
+          command: ["sh", "-c", "trap 'exit 0' TERM; while true; do sleep 3600 & wait $!; done"]
+          env:
+            - name: POD_NAMESPACE
+              valueFrom: { fieldRef: { fieldPath: metadata.namespace } }
+            - { name: MONGO_REPLSET, value: rs0 }
+            - { name: MONGO_APP_DB, value: flash_tans_db }
+            - { name: HOME, value: /tmp }
+          envFrom:
+            - secretRef:
+                name: mongodb-users   # credentials only live in this admin container
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: scripts, mountPath: /scripts, readOnly: true }
+            - { name: shell-tmp, mountPath: /tmp }
+      volumes:
+        - name: keyfile-src
+          secret:
+            secretName: mongodb-keyfile
+            defaultMode: 0440      # readable by group 999 (fsGroup) for the copy step
+        - name: keyfile
+          emptyDir:
+            medium: Memory         # keyfile copy never touches the node's disk
+            sizeLimit: 1Mi
+        - name: scripts
+          configMap:
+            name: mongodb-scripts
+        - name: shell-tmp
+          emptyDir:
+            sizeLimit: 64Mi
+  # One PVC per member, created automatically: data-mongodb-0, -1, -2
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels:
+          app.kubernetes.io/name: mongodb
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: local-path-retain
+        resources:
+          requests:
+            storage: 5Gi

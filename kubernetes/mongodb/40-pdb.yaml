@@ -1,0 +1,13 @@
+# Group 3 - Phase 3 - never let a voluntary action (node drain, upgrade)
+# take down more than one MongoDB member at a time, so a majority (2 of 3)
+# always remains and the replica set can keep a PRIMARY.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mongodb
+  namespace: flashtans-db
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mongodb
