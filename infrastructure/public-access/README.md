@@ -64,6 +64,46 @@ requests are denied.
 Configuration:
 infrastructure/reverse-proxy/apache/
 
+#### Apache Access Control and Recovery
+
+The catch-all Apache virtual host uses `Require local`, not
+`Require all denied`. This blocks unmatched public requests while
+permitting locally originated DevStack API traffic.
+
+The `group3-horizon-private.conf` snippet must be inserted inside
+the existing `<VirtualHost>` in
+`/etc/apache2/sites-available/horizon.conf`. It is not a standalone
+virtual host. The rules restrict internal OpenStack endpoints to
+local requests and the `172.24.4.0/24` network. The `/dashboard`
+endpoint remains localhost-only.
+
+On November 22, 2026, a previous Apache access rule caused
+Keystone discovery requests to return HTTP 403. As a result,
+`nova-compute` failed to start and could not process instance
+recovery operations.
+
+Recovery checklist:
+
+1. Verify internal Keystone connectivity and confirm that public
+   requests to administrative endpoints are denied.
+2. Run `sudo apache2ctl configtest` before reloading Apache.
+3. Check Nova with
+   `openstack compute service list --service nova-compute`.
+4. If Nova compute is failed after correcting access rules,
+   restart only `devstack@n-cpu.service`.
+5. Compare Nova states with `sudo virsh list --all`.
+   Investigate powered-off VMs before using Nova-managed recovery.
+6. Verify Kubernetes nodes, Traefik NodePorts, public endpoints,
+   and cert-manager after recovery.
+
+All three VMs and Kubernetes nodes were recovered on November 22.
+Both public domains responded over HTTP and HTTPS with HTTP 404,
+which is expected while application Ingress routes are absent.
+
+Production TLS issuance remains pending application and Grafana
+integration. HTTPS tests using `curl -k` do not establish
+certificate trust.
+
 ### HAProxy HTTPS Forwarding
 
 HAProxy listens on TCP 443 and forwards encrypted connections
