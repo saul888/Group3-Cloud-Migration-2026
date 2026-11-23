@@ -181,17 +181,13 @@ infrastructure/kubernetes/cert-manager/
 They establish the server-side public-domain path and TLS trust from that VM;
 independent off-cluster browser validation remains advisable.
 
-## Remaining Verification and Integration
+## Final Milestone 2 integration status
 
-- Retain a screenshot of the final November 23 HTTPS/certificate/redirect check
-  for the Milestone 2 submission if the existing public-endpoint screenshots do
-  not already show every requested test. The results are transcribed in
-  `18-both-domains-https-verification.txt`.
-- For stronger OpenStack evidence, retain exact command output confirming Nova
-  Compute remains active and, if required, check Nova via the authenticated
-  OpenStack CLI. Apache syntax and Keystone/Horizon checks passed as above.
-- Complete teammate review and merge of PR #17, and coordinate with the Phase 3
-  app and MongoDB PRs to keep the full stack reproducible from GitHub.
+- [PR #17](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/17) was reviewed and **merged**; application/migration PR #15 and Kubernetes/MongoDB PR #16 are also merged.
+- On 23 November 2026, the DevStack host ran an end-to-end direct Floating IP HTTPS test with `--connect-to app.team3.group9.xyz:443:172.24.4.107:30443` and returned **HTTP 200**, with normal TLS verification. See [original screenshot](../../evidence/milestone2/public-access/19-floating-ip-30443-terminal.png).
+- This proves the existing Traefik HTTPS path through the Floating IP, **not** raw application NodePort `30300`. [PR #18](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/18) proposing that optional opening was **closed without merge**.
+- The original public application screenshot `16a` was taken **before the final product migration** and displays an empty storefront. The later [production reconciliation and API tests](../../evidence/milestone2/application-migration/) prove 11 products in MongoDB. Do not mislabel `16a`.
+- For stronger presentation evidence, a fresh external browser screenshot showing the three Team 3 products and an exact recorded Nova Compute active state would be useful; these are not claimed as already captured.
 
 ## Evidence
 
