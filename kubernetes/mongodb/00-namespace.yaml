@@ -1,0 +1,9 @@
+# Group 3 - Phase 3 - namespace for the MongoDB replica set
+# Owner: Uwimbabazi Keza
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: flashtans-db
+  labels:
+    app.kubernetes.io/part-of: flashtans
+    group3/tier: database

@@ -1,0 +1,11 @@
+# Group 3 - Phase 3 - keep at least one app pod serving during drains/upgrades.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: flashtans-app
+  namespace: flashtans
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: flashtans-app

@@ -1,0 +1,10 @@
+# Group 3 - Phase 3 - namespace for the Flash Tans application (stateless tier)
+# John's Ingress and TLS Certificate for app.team3.group9.xyz must live here too,
+# because an Ingress can only route to Services in its own namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: flashtans
+  labels:
+    app.kubernetes.io/part-of: flashtans
+    group3/tier: application

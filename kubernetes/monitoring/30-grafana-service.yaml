@@ -1,0 +1,17 @@
+# Group 3 - Phase 4 - internal Service for Grafana; John's Ingress for
+# monitor.team3.group9.xyz (in namespace "monitoring") points here.
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: grafana
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: grafana
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

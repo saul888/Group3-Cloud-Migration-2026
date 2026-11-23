@@ -1,0 +1,22 @@
+# Group 3 - Phase 3 - Service for the Flash Tans app
+#  - Inside the cluster (and for John's Ingress):  flashtans-app.flashtans.svc.cluster.local:80
+#  - Phase 3 "expose via Floating IP" check:        http://172.24.4.107:30300
+#    (needs an OpenStack security-group rule for TCP 30300 from 172.24.4.1/32 - John's Terraform)
+apiVersion: v1
+kind: Service
+metadata:
+  name: flashtans-app
+  namespace: flashtans
+  labels:
+    app.kubernetes.io/name: flashtans-app
+    app.kubernetes.io/part-of: flashtans
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: flashtans-app
+  ports:
+    - name: http
+      port: 80            # what other things in the cluster (Traefik) call
+      targetPort: http    # container port 3000
+      nodePort: 30300     # fixed port on every node, incl. the Floating IP 172.24.4.107
+      protocol: TCP
