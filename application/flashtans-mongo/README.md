@@ -127,26 +127,21 @@ The production Dockerfile uses a multi-stage build
 and runs as a non-root user with a Distroless Node.js
 runtime.
 
-## Verification Scope
+## Verification Scope and production outcome
 
-The application and migration were verified against
-a local Docker-hosted MongoDB replica set.
+The original application and ETL unit tests were run locally first. The legacy/local screenshots must not be presented as production evidence.
 
-The local legacy migration included 8 products,
-including exactly 3 Team 3 products. The original
-legacy data remained preserved.
+**Production validation on 23 November 2026** against the deployed three-member Kubernetes MongoDB `rs0` cluster then confirmed:
 
-These local tests do not prove completion of the
-OpenStack Kubernetes deployment.
+- MySQL baseline: 8 products, including all three Team 3 items inserted through the legacy UI; three other source tables empty.
+- Destination: 3 preexisting MongoDB products were backed up before migration; zero source ID collisions.
+- Migration: **RECONCILIATION SUCCESS** with 8 products written/updated and 11 total MongoDB documents; all three Team 3 items verified with original values.
+- Kubernetes app: two ready replicas, live API read 11 products, temporary create/read/delete returned `11 -> 12 -> 11`, one app pod deletion recovered with all products intact.
+- Public application/Grafana HTTPS hostnames passed; a separate direct Floating IP HTTPS ingress test to `172.24.4.107:30443` returned HTTP 200 with normal TLS verification.
 
-The team must separately verify:
+Evidence: [production migration report](../../evidence/milestone2/application-migration/PRODUCTION_MIGRATION_EVIDENCE_2026-11-23.md), [Phase 4 evidence chronology](../../evidence/milestone2/public-access/README.md), [Milestone 2 index](../../docs/milestone2_submission_index.md).
 
-- Keza's three-node MongoDB replica set
-- Migration and reconciliation on that cluster
-- Kubernetes application deployment and Service
-- Actual reads and writes against the cluster
-- Pod recovery and end-to-end application operation
-- John's production ingress and HTTPS configuration
+Raw application NodePort `30300` was not separately opened or tested. **Do not rerun the production migration write to gather screenshots.**
 
 ## Security
 
