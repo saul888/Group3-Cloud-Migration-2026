@@ -1,0 +1,26 @@
+Group 3 Milestone 2 — Phase 4 trusted HTTPS verification
+Date: 23 November 2026
+Source: user-provided read-only command output from ubuntu@john (Kubernetes control-plane VM)
+This text is a sanitized transcription, not a screenshot or independent off-cluster test.
+
+===== app.team3.group9.xyz =====
+HTTPS: 200 | TLS: 0
+HTTP: 301 | Redirect: https://app.team3.group9.xyz/
+===== monitor.team3.group9.xyz =====
+HTTPS: 302 | TLS: 0
+HTTP: 301 | Redirect: https://monitor.team3.group9.xyz/
+===== INGRESS AND CERTIFICATES =====
+NAMESPACE    NAME                                      CLASS     HOSTS                      PORTS
+flashtans    ingress.networking.k8s.io/flashtans-app   traefik   app.team3.group9.xyz       80, 443
+monitoring   ingress.networking.k8s.io/grafana         traefik   monitor.team3.group9.xyz   80, 443
+
+NAMESPACE    NAME                                                 READY   SECRET
+flashtans    certificate.cert-manager.io/flashtans-app-prod-tls   True    flashtans-app-prod-tls
+monitoring   certificate.cert-manager.io/grafana-prod-tls         True    grafana-prod-tls
+traefik      certificate.cert-manager.io/group3-staging-cert      True    group3-staging-tls
+
+Note: curl performed ordinary certificate validation, without -k. TLS result 0 signifies successful verification by curl in that environment. HTTP 302 on Grafana indicates a redirect consistent with a login screen. Off-cluster browser verification is recommended as additional evidence.
+
+Still separately required before merger:
+- Verify Apache config syntax on Azure/DevStack host and confirm Keystone/Nova health and external Horizon protection.
+- Save an original screenshot of this output to the repository evidence folder.
