@@ -21,6 +21,30 @@ traefik      certificate.cert-manager.io/group3-staging-cert      True    group3
 
 Note: curl performed ordinary certificate validation, without -k. TLS result 0 signifies successful verification by curl in that environment. HTTP 302 on Grafana indicates a redirect consistent with a login screen. Off-cluster browser verification is recommended as additional evidence.
 
-Still separately required before merger:
-- Verify Apache config syntax on Azure/DevStack host and confirm Keystone/Nova health and external Horizon protection.
-- Save an original screenshot of this output to the repository evidence folder.
+Additional Apache / OpenStack / Horizon verification (23 Nov 2026)
+Source: user-provided terminal output, Azure/DevStack VM and separate Windows PowerShell session.
+
+Azure VM shell: azureuser@group3-devstack
+$ apache2ctl configtest
+[proxy:warn] AH01146: ignored retry/acquire worker-sharing parameters (several services)
+AH00558: Unable to determine FQDN; localhost fallback
+Syntax OK
+
+$ curl -sS -o /dev/null -w 'Keystone HTTP status: %{http_code}\\n' http://127.0.0.1/identity/v3/
+Keystone HTTP status: 200
+
+$ curl -sS -o /dev/null -w 'Public Horizon HTTP status: %{http_code}\\n' http://102.133.163.20/dashboard
+Public Horizon HTTP status: 403
+
+External Windows PowerShell (not inside SSH):
+> curl.exe -sS -o NUL -w "External Horizon HTTP status: %{http_code}" http://102.133.163.20/dashboard
+External Horizon HTTP status: 403
+
+Nova Compute: Operator reported active when asked about systemctl is-active devstack@n-cpu.service, but the exact stdout was not shared; this is not equivalent to a full Nova API/service-list health verification.
+
+Security interpretation:
+- Apache syntax check succeeded; warnings were non-fatal.
+- Local Keystone discovery endpoint was HTTP 200 at the time tested.
+- Horizon access via Azure public IP was forbidden both from Azure VM and externally.
+- All tests were read-only; no live configuration or services were changed.
+- Original terminal screenshots should be retained if explicitly required by the course rubric; this file is a faithful summary/transcription, not a screenshot.
