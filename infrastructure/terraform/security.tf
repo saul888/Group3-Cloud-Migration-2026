@@ -99,3 +99,16 @@ resource "openstack_networking_secgroup_rule_v2" "traefik_https" {
   remote_ip_prefix  = "172.24.4.1/32"
   security_group_id = openstack_networking_secgroup_v2.k8s.id
 }
+
+# Flash Tans application NodePort - direct Phase 3 validation via Floating IP.
+# Restrict to the DevStack host (Neutron external gateway) only; the public
+# application remains exposed via Traefik on 30080/30443, not this raw port.
+resource "openstack_networking_secgroup_rule_v2" "flashtans_app_nodeport" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 30300
+  port_range_max    = 30300
+  remote_ip_prefix  = "172.24.4.1/32"
+  security_group_id = openstack_networking_secgroup_v2.k8s.id
+}
