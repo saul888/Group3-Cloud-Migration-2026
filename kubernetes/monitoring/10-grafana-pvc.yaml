@@ -1,0 +1,12 @@
+# Group 3 - Phase 4 - Grafana keeps its settings and dashboards on a persistent volume
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: grafana-data
+  namespace: monitoring
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path-retain
+  resources:
+    requests:
+      storage: 1Gi

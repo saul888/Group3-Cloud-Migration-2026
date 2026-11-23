@@ -1,0 +1,15 @@
+# Group 3 - Phase 3 - non-secret application settings.
+# The secret connection string (MONGO_URI) comes from the Secret
+# "flashtans-mongodb", created by kubernetes/scripts/create-mongodb-secrets.sh.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flashtans-config
+  namespace: flashtans
+  labels:
+    app.kubernetes.io/name: flashtans-app
+    app.kubernetes.io/part-of: flashtans
+data:
+  MONGO_DB_NAME: flash_tans_db
+  PORT: "3000"
+  NODE_ENV: production
