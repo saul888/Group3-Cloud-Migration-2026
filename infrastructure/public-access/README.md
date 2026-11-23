@@ -64,6 +64,46 @@ requests are denied.
 Configuration:
 infrastructure/reverse-proxy/apache/
 
+#### Apache Access Control and Recovery
+
+The catch-all Apache virtual host uses `Require local`, not
+`Require all denied`. This blocks unmatched public requests while
+permitting locally originated DevStack API traffic.
+
+The `group3-horizon-private.conf` snippet must be inserted inside
+the existing `<VirtualHost>` in
+`/etc/apache2/sites-available/horizon.conf`. It is not a standalone
+virtual host. The rules restrict internal OpenStack endpoints to
+local requests and the `172.24.4.0/24` network. The `/dashboard`
+endpoint remains localhost-only.
+
+On November 22, 2026, a previous Apache access rule caused
+Keystone discovery requests to return HTTP 403. As a result,
+`nova-compute` failed to start and could not process instance
+recovery operations.
+
+Recovery checklist:
+
+1. Verify internal Keystone connectivity and confirm that public
+   requests to administrative endpoints are denied.
+2. Run `sudo apache2ctl configtest` before reloading Apache.
+3. Check Nova with
+   `openstack compute service list --service nova-compute`.
+4. If Nova compute is failed after correcting access rules,
+   restart only `devstack@n-cpu.service`.
+5. Compare Nova states with `sudo virsh list --all`.
+   Investigate powered-off VMs before using Nova-managed recovery.
+6. Verify Kubernetes nodes, Traefik NodePorts, public endpoints,
+   and cert-manager after recovery.
+
+All three VMs and Kubernetes nodes were recovered on November 22.
+At that point both domains returned HTTP 404 before the application/Grafana
+Ingress routes were installed. This is historical troubleshooting context.
+
+On November 23, both Ingress routes and their production TLS certificates
+were confirmed in Kubernetes, and both endpoints passed trusted HTTPS
+checks without `curl -k` (see **Verified Results** below).
+
 ### HAProxy HTTPS Forwarding
 
 HAProxy listens on TCP 443 and forwards encrypted connections
@@ -116,22 +156,42 @@ infrastructure/kubernetes/cert-manager/
 - Unknown HTTP hostnames return 403.
 - Remote Horizon access returns 403.
 - Local Horizon responds with a login redirect.
-- Both domains are reachable publicly over HTTP and HTTPS.
+- Both DNS hostnames were reachable in the November 23 validation from the
+  Kubernetes control-plane VM, with trusted HTTPS and HTTP-to-HTTPS redirects.
 - Let's Encrypt staging certificate issuance succeeded.
+- Flash Tans Ingress: `flashtans/flashtans-app`, host `app.team3.group9.xyz`;
+  Service `flashtans-app:80`; production certificate `flashtans-app-prod-tls`
+  reported `READY=True`.
+- Grafana Deployment and Service: `monitoring/grafana`, Service port 80;
+  Grafana Ingress: `monitoring/grafana`, host `monitor.team3.group9.xyz`;
+  production certificate `grafana-prod-tls` reported `READY=True`.
+- App HTTPS `200`, TLS verification `0`; app HTTP `301` redirected to
+  `https://app.team3.group9.xyz/`.
+- Monitoring HTTPS `302` (Grafana sign-in redirect), TLS verification `0`;
+  monitoring HTTP `301` redirected to `https://monitor.team3.group9.xyz/`.
+- Let's Encrypt staging certificate `group3-staging-cert` also reported
+  `READY=True`.
+- Azure/DevStack `apache2ctl configtest` returned `Syntax OK` (non-fatal proxy-sharing and FQDN warnings were shown).
+- Local Keystone discovery `http://127.0.0.1/identity/v3/` returned HTTP `200`.
+- Horizon `http://102.133.163.20/dashboard` returned HTTP `403` when checked both from the Azure host and independently from Windows PowerShell outside the VM.
+- Nova Compute service was reported `active` by the operator (exact terminal output was not preserved in this evidence).
 
-HTTP 404 responses were expected during testing because application
-and monitoring Ingress routes had not yet been deployed.
+**Verification provenance:** These November 23 results were captured from
+`ubuntu@john` using `curl` without `-k` and `kubectl get ingress,certificate -A`.
+They establish the server-side public-domain path and TLS trust from that VM;
+independent off-cluster browser validation remains advisable.
 
-## Outstanding Work
+## Remaining Verification and Integration
 
-- Deploy application and Grafana Services.
-- Create hostname-specific Kubernetes Ingress routes.
-- Issue production TLS certificates in the appropriate namespaces.
-- Verify trusted HTTPS without bypassing certificate validation.
-- Enable HTTP-to-HTTPS redirects.
-- Verify application and monitoring functionality through both domains.
-
-Production certificates have not yet been issued.
+- Retain a screenshot of the final November 23 HTTPS/certificate/redirect check
+  for the Milestone 2 submission if the existing public-endpoint screenshots do
+  not already show every requested test. The results are transcribed in
+  `18-both-domains-https-verification.txt`.
+- For stronger OpenStack evidence, retain exact command output confirming Nova
+  Compute remains active and, if required, check Nova via the authenticated
+  OpenStack CLI. Apache syntax and Keystone/Horizon checks passed as above.
+- Complete teammate review and merge of PR #17, and coordinate with the Phase 3
+  app and MongoDB PRs to keep the full stack reproducible from GitHub.
 
 ## Evidence
 
