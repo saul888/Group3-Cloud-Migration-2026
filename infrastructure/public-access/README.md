@@ -160,7 +160,7 @@ infrastructure/kubernetes/cert-manager/
   Kubernetes control-plane VM, with trusted HTTPS and HTTP-to-HTTPS redirects.
 - Let's Encrypt staging certificate issuance succeeded.
 - Flash Tans Ingress: `flashtans/flashtans-app`, host `app.team3.group9.xyz`;
-  Service `flashtans:80`; production certificate `flashtans-app-prod-tls`
+  Service `flashtans-app:80`; production certificate `flashtans-app-prod-tls`
   reported `READY=True`.
 - Grafana Deployment and Service: `monitoring/grafana`, Service port 80;
   Grafana Ingress: `monitoring/grafana`, host `monitor.team3.group9.xyz`;
@@ -171,6 +171,10 @@ infrastructure/kubernetes/cert-manager/
   monitoring HTTP `301` redirected to `https://monitor.team3.group9.xyz/`.
 - Let's Encrypt staging certificate `group3-staging-cert` also reported
   `READY=True`.
+- Azure/DevStack `apache2ctl configtest` returned `Syntax OK` (non-fatal proxy-sharing and FQDN warnings were shown).
+- Local Keystone discovery `http://127.0.0.1/identity/v3/` returned HTTP `200`.
+- Horizon `http://102.133.163.20/dashboard` returned HTTP `403` when checked both from the Azure host and independently from Windows PowerShell outside the VM.
+- Nova Compute service was reported `active` by the operator (exact terminal output was not preserved in this evidence).
 
 **Verification provenance:** These November 23 results were captured from
 `ubuntu@john` using `curl` without `-k` and `kubectl get ingress,certificate -A`.
@@ -179,12 +183,13 @@ independent off-cluster browser validation remains advisable.
 
 ## Remaining Verification and Integration
 
-- Run a final Apache configuration test on the Azure/DevStack host and verify
-  Keystone and Nova are healthy. Recheck that public Horizon access is denied,
-  because an earlier access rule affected OpenStack APIs.
-- Upload the latest sanitized November 23 HTTPS/certificate/redirect screenshot
-  to `evidence/milestone2/public-access/` (the test results are also transcribed
-  in `18-both-domains-https-verification.txt`).
+- Retain a screenshot of the final November 23 HTTPS/certificate/redirect check
+  for the Milestone 2 submission if the existing public-endpoint screenshots do
+  not already show every requested test. The results are transcribed in
+  `18-both-domains-https-verification.txt`.
+- For stronger OpenStack evidence, retain exact command output confirming Nova
+  Compute remains active and, if required, check Nova via the authenticated
+  OpenStack CLI. Apache syntax and Keystone/Horizon checks passed as above.
 - Complete teammate review and merge of PR #17, and coordinate with the Phase 3
   app and MongoDB PRs to keep the full stack reproducible from GitHub.
 
