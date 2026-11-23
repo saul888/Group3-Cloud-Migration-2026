@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-11-21T12:26:06.387Z",
+  "mysql_rows_read": {
+    "products": 8,
+    "customers": 0,
+    "orders": 0,
+    "order_items": 0
+  },
+  "mongodb_documents_written_or_updated": {
+    "products": 8,
+    "customers": 0,
+    "orders": 0
+  },
+  "mongodb_total_documents": {
+    "products": 8,
+    "customers": 0,
+    "orders": 0
+  },
+  "order_items_embedded_in_orders": 0,
+  "team3_products_verified": 3,
+  "matching_migrated_ids": true,
+  "destination_preexisting_counts": {
+    "products": 0,
+    "customers": 0,
+    "orders": 0
+  }
+}

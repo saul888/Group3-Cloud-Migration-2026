@@ -1,0 +1,28 @@
+{
+  "evidence_note": "Reconstructed from user-supplied 2026-11-23 terminal output. Not a copy of the original locally saved migration report; contains no credentials.",
+  "timestamp_utc": "2026-11-23T15:54:59.656Z",
+  "mysql_rows_read": {
+    "products": 8,
+    "customers": 0,
+    "orders": 0,
+    "order_items": 0
+  },
+  "mongodb_documents_written_or_updated": {
+    "products": 8,
+    "customers": 0,
+    "orders": 0
+  },
+  "mongodb_total_documents": {
+    "products": 11,
+    "customers": 0,
+    "orders": 0
+  },
+  "order_items_embedded_in_orders": 0,
+  "team3_products_verified": 3,
+  "matching_migrated_ids": true,
+  "destination_preexisting_counts": {
+    "products": 3,
+    "customers": 0,
+    "orders": 0
+  }
+}
