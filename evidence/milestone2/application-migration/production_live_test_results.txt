@@ -1,0 +1,53 @@
+23 Nov 2026 | Operator-captured results | No secrets
+================================================
+MYSQL LEGACY BASELINE
+SOURCE ROW COUNTS: {"products":8,"customers":0,"orders":0,"order_items":0}
+TEAM 3 PRODUCTS: Kigali Coffee Mug ($15 stock 40); Cloud Engineer Hoodie ($45 stock 30); Cloud Computing T-Shirt ($25 stock 50)
+
+MONGODB TARGET (before migration)
+REPLICA SET: rs0
+PRIMARY: true
+products: 3
+customers: 0
+orders: 0
+READ-ONLY VERIFICATION COMPLETE
+
+MIGRATION RESULT
+RECONCILIATION SUCCESS
+mysql_rows_read.products: 8
+mongodb_documents_written_or_updated.products: 8
+mongodb_total_documents.products: 11
+team3_products_verified: 3
+matching_migrated_ids: true
+destination_preexisting_counts.products: 3
+
+LIVE KUBERNETES APPLICATION
+Namespace: flashtans
+Image: renzel001/team3-flashtans-mongo:v2.0.3
+Application deployment: 2/2 available
+GET /api/products: 11 products, 3 Team 3 products
+LIVE APPLICATION VERIFICATION PASSED
+
+WRITE TEST THROUGH APP
+CREATE PRODUCT: PASSED
+READ NEW PRODUCT: PASSED
+Products during test: 12
+TEMPORARY PRODUCT REMOVED: True
+Products after cleanup: 11
+LIVE APPLICATION READ/WRITE TEST PASSED
+
+POD RECOVERY
+Deleted: flashtans-app-764f5dc64f-chqc8
+Replacement: flashtans-app-764f5dc64f-kv2sv (Ready/Running)
+Second original pod: flashtans-app-764f5dc64f-pnjzh (Ready/Running)
+Deployment: 2/2 available
+GET /ready: {"status":"ready"}
+GET /api/products: 11 products, 3 Team 3 products
+POST-RECOVERY VERIFICATION PASSED
+
+NOTE
+This file is a sanitised transcription of verified user-supplied
+terminal output, not a raw terminal capture.
+A post-migration custom wrapper threw ReferenceError after the migration
+script had already succeeded. Subsequent live tests verified the results.
+Do not rerun migrate:write.
