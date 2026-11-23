@@ -96,10 +96,11 @@ Team 3 products: 3
 POST-RECOVERY VERIFICATION PASSED
 ```
 
-### Evidence and review status
-- Existing PR screenshots: `screenshots/01_legacy_mysql_products.png`, `02_mysql_sql_counts.png`, `03_migration_terminal.png`, `04_mongodb_application.png` — these were created during *earlier/local tests* and should not be mistaken for post-migration Kubernetes evidence.
-- The **new production terminal screenshots** are in the contributor's handoff pack and should be added alongside the existing screenshots if not yet uploaded.
-- Original production reconciliation file: `mongodb-reconciliation-20261123-175058.json` on contributor's Windows PC (private; not tracked); JSON in GitHub is explicitly transcribed.
-- Original pre-migration MongoDB dump: `mongodb-before-migration-20261123-110610.archive.gz` on contributor's Windows PC (private; **do not upload**).
-- Public HTTPS/TLS domain evidence and Grafana were **not verified** by this Phase 3 evidence; handled by the responsible team member.
-- PR #15 requires teammate review/merge. Passwords previously shown in troubleshooting must be rotated.
+### Final evidence and team review status (23 November 2026)
+
+- [PR #15](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/15) was **reviewed and approved by Keza, then merged** into `main` (merge `c181047`). Keza's PR #16 and John's PR #17 are also merged with peer reviews.
+- Legacy/local baseline screenshots are `01` through `04`. The **live production** screenshots `06_production_migration_reconciliation.png`, `07_live_application_write_read_delete.png`, `08_kubernetes_pod_recovery_and_postrecovery.png` and excerpts `07a`, `08a`, `08b` are all committed.
+- The original machine-generated reconciliation file `mongodb-reconciliation-20261123-175058.json` and pre-migration compressed database dump remain on the operator's private machine, **not in Git**. The checked-in JSON is accurately labeled a terminal transcription.
+- John's [Phase 4 public access evidence](../public-access/README.md) now includes an **original terminal screenshot** of DevStack-to-Floating-IP HTTPS `172.24.4.107:30443` returning HTTP 200, and verified public app/Grafana hostnames.
+- PR #18 was closed without merging. Raw application NodePort 30300 has **not** been opened or directly verified; the already-working secure Floating IP ingress path uses 30443.
+- Credentials displayed in earlier troubleshooting should be rotated. Do not publish backups, dumps, passwords, private keys, or live kubeconfigs. Do not rerun the successful migration write.
