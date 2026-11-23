@@ -118,8 +118,9 @@ kubectl -n flashtans get deploy,pods,svc -o wide
 kubectl -n flashtans logs deploy/flashtans-app            # "MongoDB connected successfully"
 curl -s http://127.0.0.1:30300/ready; echo                 # {"status":"ready"}
 curl -s http://127.0.0.1:30300/api/products | head -c 400; echo
-# from the DevStack host once John opens TCP 30300 from 172.24.4.1/32:
-curl -s http://172.24.4.107:30300/health
+# DevStack-to-Floating-IP HTTPS through existing Traefik NodePort 30443 (observed 200):
+curl -sS --max-time 15 --connect-to app.team3.group9.xyz:443:172.24.4.107:30443 -o /dev/null -w 'Floating IP HTTPS status: %{http_code}\n' https://app.team3.group9.xyz/
+# Direct raw application NodePort 30300 was not opened or tested.
 # self-healing: delete ONE app pod and watch the Deployment replace it
 POD=$(kubectl -n flashtans get pods -l app.kubernetes.io/name=flashtans-app -o jsonpath='{.items[0].metadata.name}')
 kubectl -n flashtans delete pod "$POD"
