@@ -97,12 +97,12 @@ Recovery checklist:
    and cert-manager after recovery.
 
 All three VMs and Kubernetes nodes were recovered on November 22.
-Both public domains responded over HTTP and HTTPS with HTTP 404,
-which is expected while application Ingress routes are absent.
+At that point both domains returned HTTP 404 before the application/Grafana
+Ingress routes were installed. This is historical troubleshooting context.
 
-Production TLS issuance remains pending application and Grafana
-integration. HTTPS tests using `curl -k` do not establish
-certificate trust.
+On November 23, both Ingress routes and their production TLS certificates
+were confirmed in Kubernetes, and both endpoints passed trusted HTTPS
+checks without `curl -k` (see **Verified Results** below).
 
 ### HAProxy HTTPS Forwarding
 
@@ -156,22 +156,37 @@ infrastructure/kubernetes/cert-manager/
 - Unknown HTTP hostnames return 403.
 - Remote Horizon access returns 403.
 - Local Horizon responds with a login redirect.
-- Both domains are reachable publicly over HTTP and HTTPS.
+- Both DNS hostnames were reachable in the November 23 validation from the
+  Kubernetes control-plane VM, with trusted HTTPS and HTTP-to-HTTPS redirects.
 - Let's Encrypt staging certificate issuance succeeded.
+- Flash Tans Ingress: `flashtans/flashtans-app`, host `app.team3.group9.xyz`;
+  Service `flashtans:80`; production certificate `flashtans-app-prod-tls`
+  reported `READY=True`.
+- Grafana Deployment and Service: `monitoring/grafana`, Service port 80;
+  Grafana Ingress: `monitoring/grafana`, host `monitor.team3.group9.xyz`;
+  production certificate `grafana-prod-tls` reported `READY=True`.
+- App HTTPS `200`, TLS verification `0`; app HTTP `301` redirected to
+  `https://app.team3.group9.xyz/`.
+- Monitoring HTTPS `302` (Grafana sign-in redirect), TLS verification `0`;
+  monitoring HTTP `301` redirected to `https://monitor.team3.group9.xyz/`.
+- Let's Encrypt staging certificate `group3-staging-cert` also reported
+  `READY=True`.
 
-HTTP 404 responses were expected during testing because application
-and monitoring Ingress routes had not yet been deployed.
+**Verification provenance:** These November 23 results were captured from
+`ubuntu@john` using `curl` without `-k` and `kubectl get ingress,certificate -A`.
+They establish the server-side public-domain path and TLS trust from that VM;
+independent off-cluster browser validation remains advisable.
 
-## Outstanding Work
+## Remaining Verification and Integration
 
-- Deploy application and Grafana Services.
-- Create hostname-specific Kubernetes Ingress routes.
-- Issue production TLS certificates in the appropriate namespaces.
-- Verify trusted HTTPS without bypassing certificate validation.
-- Enable HTTP-to-HTTPS redirects.
-- Verify application and monitoring functionality through both domains.
-
-Production certificates have not yet been issued.
+- Run a final Apache configuration test on the Azure/DevStack host and verify
+  Keystone and Nova are healthy. Recheck that public Horizon access is denied,
+  because an earlier access rule affected OpenStack APIs.
+- Upload the latest sanitized November 23 HTTPS/certificate/redirect screenshot
+  to `evidence/milestone2/public-access/` (the test results are also transcribed
+  in `18-both-domains-https-verification.txt`).
+- Complete teammate review and merge of PR #17, and coordinate with the Phase 3
+  app and MongoDB PRs to keep the full stack reproducible from GitHub.
 
 ## Evidence
 
