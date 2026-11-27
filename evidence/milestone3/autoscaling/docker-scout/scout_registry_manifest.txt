@@ -1,0 +1,15 @@
+Name:      docker.io/renzel001/team3-flashtans-mongo:v2.0.3
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:57ffb73c364b74053646b7ce88f08adc2678f8640bba8c77e5f84590ddf1fb9f
+           
+Manifests: 
+  Name:        docker.io/renzel001/team3-flashtans-mongo:v2.0.3@sha256:096f2e877e5708069bb533e57754373f58615e26c750063078f63cd6126baa16
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+               
+  Name:        docker.io/renzel001/team3-flashtans-mongo:v2.0.3@sha256:08341ea63fe8a5eb585c6f3c5ad480f64e6362eddb74f0ba375b2d7b7cb5799f
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:096f2e877e5708069bb533e57754373f58615e26c750063078f63cd6126baa16
+    vnd.docker.reference.type:   attestation-manifest

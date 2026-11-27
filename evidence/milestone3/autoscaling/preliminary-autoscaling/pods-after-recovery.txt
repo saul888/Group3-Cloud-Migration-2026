@@ -1,0 +1,3 @@
+NAME                             READY   STATUS    RESTARTS       AGE     IP               NODE     NOMINATED NODE   READINESS GATES
+flashtans-app-764f5dc64f-kv2sv   1/1     Running   4 (4h9m ago)   4d5h    10.244.54.107    denzel   <none>           <none>
+flashtans-app-764f5dc64f-pnjzh   1/1     Running   6 (4h9m ago)   4d21h   10.244.249.171   keza     <none>           <none>
