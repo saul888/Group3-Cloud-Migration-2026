@@ -21,6 +21,11 @@ spec:
             matchLabels:
               app.kubernetes.io/name: mongodb-backup
 
+        # Allow MongoDB exporter to collect database metrics
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: mongodb-exporter
+
         # Allow Flash Tans application Pods
         - namespaceSelector:
             matchLabels:
