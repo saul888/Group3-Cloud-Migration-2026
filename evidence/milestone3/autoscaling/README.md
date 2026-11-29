@@ -1,7 +1,7 @@
-# Milestone 3 — application security and autoscaling (interim)
+# Milestone 3 — application security and autoscaling
 
 Owner: Denzel Ogero Mboya (dmboya).
-Status as of 27 November 2026: implementation and preliminary testing verified; final coordinated monitoring test and review pending. This is a working evidence index, not the final report.
+Status as of 29 November 2026: application security, Metrics Server, HPA and coordinated HTTPS/Grafana testing verified. Individual evidence is ready for teammate review; shared report and merge are pending.
 
 ## Verified implementation
 
@@ -16,19 +16,31 @@ Status as of 27 November 2026: implementation and preliminary testing verified; 
 
 Prior Phase 3 evidence: [application migration](../../milestone2/application-migration/). The detailed evidence READMEs record the residual license/attestation policy findings, certificate backup limitation and overlapping preliminary watch sessions. Original logs are preserved. Zero detected CVEs is not a claim that the whole cluster is vulnerability-free.
 
-## Hold point
+## Final coordinated test — 29 November 2026
+
+The [final test evidence](final-autoscaling/README.md) supersedes the preliminary test for the coordinated-monitoring requirement, while preserving both test histories. ApacheBench completed 14,494 HTTPS requests in 90.001 seconds with zero reported failures, 161.04 requests/s and p95 latency of 75 ms. The timestamped HPA watch records a peak of 240% of requested CPU and a 2 → 4 → 2 replica cycle. Grafana screenshots capture application CPU, per-pod memory and desired/available replicas in the same test window. Recovery returned HTTP 200; two application pods were Ready/Running with zero restarts. All three MongoDB pods were 2/2 Running at the final check.
+
+- [Benchmark log](final-autoscaling/https-load-test.txt)
+- [Timestamped HPA watch](final-autoscaling/hpa-live-watch.txt) and [live scale-up screenshot](final-autoscaling/hpa-live-scale-up.png)
+- [Grafana scale-up](final-autoscaling/grafana-scale-up.png) and [complete cycle](final-autoscaling/grafana-complete-cycle.png)
+- [Recovery conditions/events](final-autoscaling/hpa-final-recovery.txt) and [HTTPS recovery](final-autoscaling/https-final-recovery.txt)
+
+The test does not establish long-term SLA availability or independent database correctness. The database exporter/DB-query panel is outside this contributor's autoscaling scope; its status needs separate verification.
+
+## Completion checklist
 
 - [x] Application image security and live image identity evidence
 - [x] Secure Metrics Server and HPA configuration
 - [x] Preliminary HTTPS test, automatic scaling and recovery
 - [x] Preliminary logs and screenshots committed
-- [ ] Keza confirms working Prometheus/Grafana data source and CPU, memory and live application pod-count panels
-- [ ] Coordinated HTTPS retest with timestamped HPA log, live CPU spike/replica screenshot and matching Grafana evidence
+- [x] Prometheus/Grafana application CPU, memory and pod-count panels verified during coordinated testing
+- [x] Coordinated HTTPS retest with timestamped HPA log, live CPU spike/replica screenshot and matching Grafana evidence
+- [x] Final recovery and original evidence uploaded (commit `4f2eef3`)
 - [ ] Finalize report/runbook contribution, open or update PR and obtain genuine teammate review before merge
 
-Grafana showed no configured data sources when checked. Do not fabricate panels, install competing monitoring components, or claim the final evidence is complete. Keep the Azure host running unless the team agrees otherwise.
+The initial Grafana data-source blocker was resolved before the final test. No additional load testing is required to demonstrate this recorded autoscaling cycle. Coordinate infrastructure uptime with the team, particularly during SLA monitoring.
 
-## Ready-to-run checklist for the coordinated test
+## Reproduction checklist (for future authorized tests)
 
 Run only after team coordination and confirmation that monitoring works. Use the team's own HTTPS application; do not write orders or modify the database. Check capacity, errors and workload health before and during testing. Commands below are a proposed repeat procedure, not newly executed results.
 
@@ -75,4 +87,4 @@ Run only after team coordination and confirmation that monitoring works. Use the
    ```
 6. Preserve logs and screenshots on the feature branch. Reconcile the final report with observed results and obtain teammate review. Do not manually scale to simulate HPA behavior.
 
-No final submission or merge is authorized by this interim checklist.
+This evidence index is not a substitute for the shared final report, runbook or genuine teammate review. Do not merge before review.
