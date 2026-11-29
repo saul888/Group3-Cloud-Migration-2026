@@ -138,6 +138,19 @@ spec:
           resources:
             requests: { cpu: 10m, memory: 32Mi }
             limits: { cpu: 500m, memory: 256Mi }
+          # Shell smoke checks; mongod has separate database health probes.
+          readinessProbe:
+            exec:
+              command: ["mongosh", "--nodb", "--quiet", "--eval", "quit(0)"]
+            initialDelaySeconds: 10
+            periodSeconds: 60
+            timeoutSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["mongosh", "--nodb", "--quiet", "--eval", "quit(0)"]
+            initialDelaySeconds: 30
+            periodSeconds: 120
+            timeoutSeconds: 10
           securityContext:
             allowPrivilegeEscalation: false
             capabilities: { drop: ["ALL"] }
