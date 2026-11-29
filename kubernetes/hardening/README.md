@@ -1,0 +1,55 @@
+# Milestone 3 — workload resource and probe hardening
+
+Validated on 29 November 2026 on the existing three-node Group 3 cluster. These changes were executed by Denzel during the group-wide verification, building on Keza's database/monitoring work and John's ingress/security work. They do not replace the original contributors' work.
+
+## Reproduction
+
+Run on john with kubectl and Helm configured, after the corresponding components have been installed using their documented procedures. The overlays assume the original release configuration, including existing requests, memory limits, monitoring PVC, and service settings. Do not use the overlays alone for a fresh Helm installation. Inspect server-side dry runs first and coordinate changes with the team. Apply one component at a time; verify node, workload and public endpoint health after each. No automated rollback is provided.
+
+The resource settings for local-path-provisioner, MongoDB mongosh sidecar, Traefik and Calico are incorporated into the existing source manifests in this branch. For an existing MongoDB replica set, use a partitioned rollout (2, then 1, then 0), checking healthy synchronized replica members after each update; step down the primary safely before restarting it if needed. Check persistent data and app readiness. The mongosh probes only verify that the admin shell runs; mongod retains its own database health checks. For Calico, use the Installation resource rather than patching managed pods. Allow operator reconciliation before checking rollouts.
+
+### Additional Helm overlays
+
+From repository root, after the baseline releases are installed:
+
+```bash
+helm upgrade blackbox prometheus-community/prometheus-blackbox-exporter -n monitoring --version 12.0.0 --reuse-values --set resources.limits.cpu=200m --wait --timeout 3m
+helm upgrade kps prometheus-community/kube-prometheus-stack -n monitoring --version 94.2.0 --reuse-values -f kubernetes/hardening/kps-values.yaml --wait --timeout 5m
+helm upgrade cert-manager oci://quay.io/jetstack/charts/cert-manager -n cert-manager --version v1.21.3 --reuse-values -f kubernetes/hardening/cert-manager-values.yaml --wait --timeout 5m
+```
+
+Prometheus and Alertmanager can restart. Existing historical samples were verified on the retained Prometheus PVC after the upgrade; scrape gaps and overlapping exporter series are possible. Do not conflate sample counts with unique time slots or treat missing samples as successful.
+
+### System components
+
+Apply only once the existing baseline components are healthy. Run each command with `--dry-run=server` first, then without it; verify rollout and health before moving on. Preserve all existing configuration. These settings were applied to the running cluster; this assembled sequence has not been tested on a clean rebuild.
+
+```bash
+kubectl -n kube-system set resources deployment/metrics-server --containers=metrics-server --limits=cpu=500m,memory=512Mi
+kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
+kubectl -n kube-system set resources deployment/coredns --containers=coredns --limits=cpu=500m
+kubectl -n kube-system rollout status deployment/coredns --timeout=180s
+kubectl -n tigera-operator set resources deployment/tigera-operator --containers=tigera-operator --requests=cpu=50m,memory=192Mi --limits=cpu=500m,memory=512Mi
+kubectl -n tigera-operator rollout status deployment/tigera-operator --timeout=300s
+kubectl -n kube-system set resources daemonset/kube-proxy --containers=kube-proxy --requests=cpu=50m,memory=96Mi --limits=cpu=500m,memory=256Mi
+kubectl -n kube-system rollout status daemonset/kube-proxy --timeout=300s
+```
+
+### Verification and scope
+
+```bash
+kubectl get nodes
+kubectl get tigerastatus
+kubectl get pods -A
+kubectl get pvc -A
+kubectl get hpa -A
+kubectl get certificates -A
+curl -fsS https://app.team3.group9.xyz/ready
+for HOST in app.team3.group9.xyz monitor.team3.group9.xyz; do
+  curl --max-time 10 -fsS -o /dev/null -w 'HTTP %{http_code} | TLS %{ssl_verify_result}\n' "https://$HOST/"
+done
+```
+
+The final audit counted regular container templates in Deployments, StatefulSets and DaemonSets, not pod instances, static control-plane pods, ordinary init containers or finite Jobs. All 27 audited templates had CPU and memory requests and limits; 21/27 had both readiness and liveness configured. Readiness 21/27, liveness 22/27. Six remaining exceptions: cert-manager-controller (readiness only), cert-manager-cainjector, tigera-operator, calico-csi, csi-node-driver-registrar and kube-proxy (both). Kube-proxy health endpoint checks from john timed out, so only resources were changed; endpoint availability on each node was not established. No unsupported or misleading probes were added to these six components. This is not a claim of complete literal rubric compliance. Resource limits are based on observed usage, not peak-load testing. Static pods and finite jobs were outside this audit scope. See evidence summary.
+
+The full group should review these changes and clarify the rubric's expectations for vendor/system component probes with the course staff. Do not restart the cluster merely to reproduce evidence.
