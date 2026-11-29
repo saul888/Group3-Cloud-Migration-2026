@@ -1,0 +1,53 @@
+This is ApacheBench, Version 2.3 <$Revision: 1903618 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking app.team3.group9.xyz (be patient)
+Completed 2000 requests
+Completed 4000 requests
+Completed 6000 requests
+Completed 8000 requests
+Completed 10000 requests
+Completed 12000 requests
+Completed 14000 requests
+Finished 14494 requests
+
+
+Server Software:        
+Server Hostname:        app.team3.group9.xyz
+Server Port:            443
+SSL/TLS Protocol:       TLSv1.3,TLS_CHACHA20_POLY1305_SHA256,2048,256
+Server Temp Key:        X25519 253 bits
+TLS Server Name:        app.team3.group9.xyz
+
+Document Path:          /
+Document Length:        18814 bytes
+
+Concurrency Level:      10
+Time taken for tests:   90.001 seconds
+Complete requests:      14494
+Failed requests:        0
+Total transferred:      275386000 bytes
+HTML transferred:       272690116 bytes
+Requests per second:    161.04 [#/sec] (mean)
+Time per request:       62.095 [ms] (mean)
+Time per request:       6.210 [ms] (mean, across all concurrent requests)
+Transfer rate:          2988.10 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        5   13   6.1     11     114
+Processing:     8   49   4.1     48     119
+Waiting:        7   48   3.7     47     119
+Total:         49   62   7.2     60     144
+
+Percentage of the requests served within a certain time (ms)
+  50%     60
+  66%     63
+  75%     65
+  80%     66
+  90%     71
+  95%     75
+  98%     82
+  99%     87
+ 100%    144 (longest request)
