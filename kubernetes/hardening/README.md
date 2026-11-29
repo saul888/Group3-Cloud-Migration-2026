@@ -32,6 +32,10 @@ kubectl -n kube-system rollout status deployment/coredns --timeout=180s
 kubectl -n tigera-operator set resources deployment/tigera-operator --containers=tigera-operator --requests=cpu=50m,memory=192Mi --limits=cpu=500m,memory=512Mi
 kubectl -n tigera-operator rollout status deployment/tigera-operator --timeout=300s
 kubectl -n kube-system set resources daemonset/kube-proxy --containers=kube-proxy --requests=cpu=50m,memory=96Mi --limits=cpu=500m,memory=256Mi
+# Add only after both local health endpoints return 200 on all nodes,
+# and hostNetwork=true and maxUnavailable=1 are verified.
+kubectl -n kube-system patch daemonset kube-proxy --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"kube-proxy","readinessProbe":{"httpGet":{"host":"127.0.0.1","port":10256,"path":"/healthz"},"periodSeconds":10,"timeoutSeconds":5,"failureThreshold":6},"livenessProbe":{"httpGet":{"host":"127.0.0.1","port":10256,"path":"/livez"},"initialDelaySeconds":30,"periodSeconds":20,"timeoutSeconds":5,"failureThreshold":6}}]}}}}' --dry-run=server
+# Repeat without --dry-run=server only after preconditions pass.
 kubectl -n kube-system rollout status daemonset/kube-proxy --timeout=300s
 ```
 
@@ -50,6 +54,6 @@ for HOST in app.team3.group9.xyz monitor.team3.group9.xyz; do
 done
 ```
 
-The final audit counted regular container templates in Deployments, StatefulSets and DaemonSets, not pod instances, static control-plane pods, ordinary init containers or finite Jobs. All 27 audited templates had CPU and memory requests and limits; 21/27 had both readiness and liveness configured. Readiness 21/27, liveness 22/27. Six remaining exceptions: cert-manager-controller (readiness only), cert-manager-cainjector, tigera-operator, calico-csi, csi-node-driver-registrar and kube-proxy (both). Kube-proxy health endpoint checks from john timed out, so only resources were changed; endpoint availability on each node was not established. No unsupported or misleading probes were added to these six components. This is not a claim of complete literal rubric compliance. Resource limits are based on observed usage, not peak-load testing. Static pods and finite jobs were outside this audit scope. See evidence summary.
+The final audit counted regular container templates in Deployments, StatefulSets and DaemonSets, not pod instances, static control-plane pods, ordinary init containers or finite Jobs. All 27 audited templates had CPU and memory requests and limits; 22/27 had both readiness and liveness configured after the follow-up audit. Readiness 22/27, liveness 23/27. Five remaining exceptions: cert-manager-controller (readiness only), cert-manager-cainjector, tigera-operator, calico-csi and csi-node-driver-registrar (both). Initial cross-node kube-proxy endpoint requests timed out; local checks through pod port-forward subsequently returned HTTP 200 for /healthz and /livez on all three nodes. Both probes were applied, rollout succeeded, and the app remained ready at verification. Cert-manager controller /livez returned 200 but /readyz returned 404. No unsupported or misleading probes were added to the remaining five components. This is not a claim of complete literal rubric compliance. Resource limits are based on observed usage, not peak-load testing. Static pods and finite jobs were outside this audit scope. See evidence summary.
 
 The full group should review these changes and clarify the rubric's expectations for vendor/system component probes with the course staff. Do not restart the cluster merely to reproduce evidence.
