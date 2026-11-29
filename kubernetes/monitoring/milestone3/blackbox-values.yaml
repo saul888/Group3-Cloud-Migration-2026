@@ -1,0 +1,27 @@
+config:
+  modules:
+    http_2xx:
+      http:
+        follow_redirects: true
+        preferred_ip_protocol: ip4
+        valid_http_versions:
+        - HTTP/1.1
+        - HTTP/2.0
+      prober: http
+      timeout: 10s
+fullnameOverride: blackbox-exporter
+resources:
+  limits:
+    memory: 96Mi
+  requests:
+    cpu: 10m
+    memory: 32Mi
+serviceMonitor:
+  defaults:
+    interval: 30s
+    module: http_2xx
+    scrapeTimeout: 15s
+  enabled: true
+  targets:
+  - name: flashtans-app
+    url: https://app.team3.group9.xyz

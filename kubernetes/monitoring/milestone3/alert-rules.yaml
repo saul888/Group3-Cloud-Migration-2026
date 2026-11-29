@@ -1,0 +1,35 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    app.kubernetes.io/part-of: flashtans
+  name: flashtans-alerts
+  namespace: monitoring
+spec:
+  groups:
+  - name: flashtans-availability
+    rules:
+    - alert: FlashTansAppUnreachable
+      annotations:
+        description: https://app.team3.group9.xyz has failed every Blackbox probe
+          for 2 minutes.
+        summary: Flash Tans app is unreachable
+      expr: probe_success{target="flashtans-app"} == 0
+      for: 2m
+      labels:
+        severity: critical
+    - alert: FlashTansCertExpiringSoon
+      annotations:
+        summary: TLS certificate for app.team3.group9.xyz expires in under 14 days
+      expr: (probe_ssl_earliest_cert_expiry{target="flashtans-app"} - time()) / 86400
+        < 14
+      for: 10m
+      labels:
+        severity: warning
+    - alert: MongoDBUnreachable
+      annotations:
+        summary: MongoDB is not reachable by the exporter (or the exporter is down)
+      expr: absent(mongodb_up) or min(mongodb_up) == 0
+      for: 2m
+      labels:
+        severity: critical

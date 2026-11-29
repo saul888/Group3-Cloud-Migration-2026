@@ -1,0 +1,97 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  labels:
+    app.kubernetes.io/name: mongodb-backup
+    group3/role: restore-drill
+  name: mongodb-restore-drill
+  namespace: flashtans-db
+spec:
+  activeDeadlineSeconds: 900
+  backoffLimit: 0
+  completionMode: NonIndexed
+  completions: 1
+  parallelism: 1
+  podReplacementPolicy: TerminatingOrFailed
+  suspend: false
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mongodb-backup
+        group3/role: restore-drill
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - args:
+        - "set -euo pipefail\nlatest=$(ls -1t /backups/rs0-*.archive.gz | head -n\
+          \ 1)\necho \"[drill] newest backup: ${latest}\"\nsha256sum -c \"${latest}.sha256\"\
+          \nstart=$(date +%s)\nmongorestore --uri=\"$MONGO_BACKUP_URI\" --gzip --archive=\"\
+          ${latest}\" \\\n  --nsInclude='flash_tans_db.*' --nsFrom='flash_tans_db.*'\
+          \ --nsTo='restore_drill.*' --drop\nend=$(date +%s)\necho \"[drill] restore\
+          \ took $((end - start)) s (recovery time for this data size)\"\nmongosh\
+          \ \"$MONGO_BACKUP_URI\" --quiet --norc --eval '\n  const live = db.getSiblingDB(\"\
+          flash_tans_db\"), copy = db.getSiblingDB(\"restore_drill\");\n  let ok =\
+          \ true;\n  for (const c of [\"products\", \"customers\", \"orders\"]) {\n\
+          \    const a = live.getCollection(c).countDocuments({}), b = copy.getCollection(c).countDocuments({});\n\
+          \    print(`[drill] ${c.padEnd(10)} live=${a}  restored=${b}  ${a === b\
+          \ ? \"MATCH\" : \"DIFFERENT\"}`);\n    if (a !== b) ok = false;\n  }\n \
+          \ const t = copy.products.find({ name: /Team 3/ }, { _id: 0, name: 1, price:\
+          \ 1, stock: 1 }).toArray();\n  print(`[drill] Team 3 items in restored copy:\
+          \ ${t.length}`);\n  t.forEach(p => print(\"        \" + JSON.stringify(p)));\n\
+          \  copy.getCollectionNames().forEach(c => copy.getCollection(c).drop());\n\
+          \  print(\"[drill] scratch database restore_drill removed\");\n  print(ok\
+          \ ? \"[drill] RESULT: RESTORE VERIFIED\" : \"[drill] RESULT: COUNTS DIFFER\
+          \ (writes may have happened after the backup)\");'\n"
+        command:
+        - /bin/bash
+        - -c
+        env:
+        - name: MONGO_BACKUP_URI
+          valueFrom:
+            secretKeyRef:
+              key: MONGO_BACKUP_URI
+              name: mongodb-backup-uri
+        - name: HOME
+          value: /tmp
+        image: mongo:8.0.38
+        imagePullPolicy: IfNotPresent
+        name: restore
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 50m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /backups
+          name: backups
+          readOnly: true
+        - mountPath: /tmp
+          name: tmp
+      dnsPolicy: ClusterFirst
+      restartPolicy: Never
+      schedulerName: default-scheduler
+      securityContext:
+        fsGroup: 999
+        runAsGroup: 999
+        runAsNonRoot: true
+        runAsUser: 999
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - name: backups
+        persistentVolumeClaim:
+          claimName: mongodb-backups
+      - emptyDir:
+          sizeLimit: 64Mi
+        name: tmp
+  ttlSecondsAfterFinished: 86400
