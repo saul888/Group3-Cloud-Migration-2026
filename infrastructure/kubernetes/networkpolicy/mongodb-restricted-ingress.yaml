@@ -1,0 +1,39 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mongodb-restricted-ingress
+  namespace: flashtans-db
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: mongodb
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        # Allow MongoDB replica-set communication
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: mongodb
+
+        # Allow the database backup CronJob
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: mongodb-backup
+
+        # Allow MongoDB exporter to collect database metrics
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: mongodb-exporter
+
+        # Allow Flash Tans application Pods
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: flashtans
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: flashtans-app
+
+      ports:
+        - protocol: TCP
+          port: 27017
