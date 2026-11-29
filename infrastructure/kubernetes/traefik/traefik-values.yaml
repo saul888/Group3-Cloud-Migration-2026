@@ -39,3 +39,8 @@ api:
 ingressRoute:
   dashboard:
     enabled: false
+
+# Verified on 2026-11-29, Helm revision 2.
+resources:
+  requests: { cpu: 50m, memory: 192Mi }
+  limits: { cpu: 500m, memory: 512Mi }
