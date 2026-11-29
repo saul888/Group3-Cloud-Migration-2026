@@ -68,6 +68,20 @@ A full labor comparison would require stated assumptions about engineering hours
 
 At the measured price points, the TA-recommended self-managed educational stack has a lower **known-component** monthly retail subtotal. It also concentrates the entire stack on one Azure host and places substantial operational responsibility on Group 3. The AKS-plus-Atlas model adds management fees and managed database costs, while removing some cluster- and database-administration workload and offering different platform-level support/SLA capabilities. The proper conclusion is conditional: the best architecture depends on required uptime, application load, comparable storage/performance, risk tolerance, and the value of engineering time, not on the displayed subtotal alone.
 
+## 3.5 Illustrative TCO including DNS, certificates and labor (29 November follow-up)
+
+The rubric requires these additional components. To make the comparison explicit without treating unmeasured prices or hours as facts, use the following scenario for both architectures. Let’s Encrypt charges no certificate issuance fee ([official FAQ](https://letsencrypt.org/docs/faq/)); certificate renewal and troubleshooting still consume staff time. Assume both use the same DNS/domain allocation of USD 2 per month (illustrative, not a quote or actual bill). Model engineering time at USD 30 per hour, with 8 hours/month for self-managed platform operations versus 3 hours/month for managed services. These hours and rate are deliberately hypothetical, not time records or local salary estimates; application work common to both is excluded.
+
+| Monthly cost | Self-managed | Managed |
+|---|---:|---:|
+| Previously priced components | $420.80 | $576.70 |
+| Let's Encrypt certificate issuance | $0.00 | $0.00 |
+| DNS/domain allocation (assumption) | $2.00 | $2.00 |
+| Platform staff time (assumption) | $240.00 | $90.00 |
+| **Illustrative subtotal including labor** | **$662.80** | **$668.70** |
+
+In this scenario, the self-managed subtotal is $5.90 lower. With the same DNS and certificate assumptions and before other unpriced items, the break-even labor saving is $155.90 / $30 = approximately 5.20 hours per month. A six-hour saving would instead favor managed services by $24.10/month. Snapshot, additional backup/storage, egress, load-balancer and monitoring charges remain conditional on usage and design and are not assumed to be zero. The numbers illustrate the decision sensitivity, not a measured all-in cost or equal-service-level comparison. The actual team does not have a verified DNS invoice or paid staff-time record.
+
 ## 4. Power Usage Effectiveness (PUE) and resource efficiency
 
 **Power Usage Effectiveness (PUE)** measures data-center facility efficiency:
@@ -113,3 +127,7 @@ This should be accompanied by the observation window and sampling limitations; i
 - The Green Grid, *Water Usage Effectiveness (WUE): A Green Grid Data Center Sustainability Metric* (facility vs. IT-energy definitions also describe PUE): https://www.thegreengrid.org/system/files/store/WUE_v1.pdf
 
 **Repository evidence:** `evidence/milestone3/security/01-...png` through `08-horizon-access-restricted.png`, plus `infrastructure/kubernetes/networkpolicy/mongodb-restricted-ingress.yaml`, committed on branch `feature/openstack-iac`.
+
+## 7. Follow-up verification (29 November 2026)
+
+Denzel's live Grafana verification authenticated the administrator through the configured Kubernetes Secret, confirmed the password is not the default, and verified anonymous access and sign-up are disabled. See `evidence/milestone3/cluster-hardening/grafana-security-verification.txt`. The earlier statement that Grafana verification was pending is superseded. This does not prove that the entire Git history contains no secrets. The monitoring/backup evidence and SLA results are recorded separately in the monitoring-backup verification branch; incorporate after team review. Original ownership of this security/TCO analysis remains John; the illustrative TCO extension and Grafana verification are follow-up group-audit contributions by Denzel.
