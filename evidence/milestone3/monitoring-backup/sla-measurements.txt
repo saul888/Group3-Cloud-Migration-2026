@@ -1,0 +1,6 @@
+count_over_time(probe_success{target="flashtans-app"}[24h])
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"container":"blackbox-exporter","endpoint":"http","instance":"https://app.team3.group9.xyz","job":"blackbox-exporter","namespace":"monitoring","pod":"blackbox-exporter-cf69bdf4f-cphnq","service":"blackbox-exporter","target":"flashtans-app"},"value":[1795960917.921,"1823"]}]}}
+sum_over_time(probe_success{target="flashtans-app"}[24h])
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"container":"blackbox-exporter","endpoint":"http","instance":"https://app.team3.group9.xyz","job":"blackbox-exporter","namespace":"monitoring","pod":"blackbox-exporter-cf69bdf4f-cphnq","service":"blackbox-exporter","target":"flashtans-app"},"value":[1795960917.930,"1815"]}]}}
+100 * avg_over_time(probe_success{target="flashtans-app"}[24h])
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"container":"blackbox-exporter","endpoint":"http","instance":"https://app.team3.group9.xyz","job":"blackbox-exporter","namespace":"monitoring","pod":"blackbox-exporter-cf69bdf4f-cphnq","service":"blackbox-exporter","target":"flashtans-app"},"value":[1795960917.938,"99.56116291826659"]}]}}
