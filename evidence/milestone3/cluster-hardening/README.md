@@ -31,3 +31,9 @@ All 27 regular workload container templates had CPU and memory requests and limi
 - Prometheus historical Blackbox data survived the Helm upgrade: 1,909 samples for old exporter series and seven for new series at the subsequent inspection; both instant vectors had value 1. These are per-series observations, not deduplicated availability measurements.
 
 The final health snapshot is not proof of uninterrupted availability during maintenance or of peak-load adequacy. The original autoscaling and SLA evidence remains separate. See kubernetes/hardening/README.md for reproducible configuration and remaining limitations.
+
+## Follow-up probe audit — 2026-11-29
+
+The subsequent final-probe-check.sh output verified /healthz and /livez HTTP 200 through local pod port-forward for each of the three kube-proxy pods. Both probes were then applied using 127.0.0.1:10256 on host-networked kube-proxy pods and the sequential DaemonSet rollout completed successfully. App readiness returned {"status":"ready"}.
+
+Latest audit supersedes the earlier 21/27 snapshot: 22/27 fully configured, all 27 resource configurations complete, 22 readiness and 23 liveness probes. Five remaining probe exceptions: cert-manager-controller (readiness only), cert-manager-cainjector, tigera-operator, calico-csi and csi-node-driver-registrar (both). Cert-manager controller /livez returned 200 and /readyz returned 404; upstream-supported probe handlers were not established for the other components. All three nodes Ready, six PVCs Bound, all three certificates Ready, Calico healthy, HPA 3%/60% with 2 replicas. Product API returned 11 products including three Team 3 products. Both HTTP endpoints redirected with 301; HTTPS app 200 and Grafana 302, TLS verification 0 on both. No claim of uninterrupted availability during maintenance.
