@@ -22,6 +22,6 @@ Check Prometheus for `mongodb_up = 1`, `sum by (type) (rate(mongodb_op_counters_
 
 ## Restore and reporting boundaries
 
-Use only Keza's canonical restore drill in PR #24 after her failure-handling fix has been tested. Wait for a successful backup, verify its checksum, reserve the scratch database, and never target production with --drop. Historical evidence in this PR predates the correction; see the evidence README for limitations. Do not apply the whole monitoring tree recursively or run a restore automatically. The final recorded availability and cross-team metrics are in [final-recorded-results](../../../docs/milestone3/final-recorded-results.md).
+Use only Keza's canonical corrected restore drill in PR #24, tested on 30 November and synchronized in commit 523bf13. Wait for a successful backup, verify its checksum, reserve the scratch database, and never target production with --drop. Historical evidence in this PR predates the correction; see [the later verification](https://github.com/saul888/Group3-Cloud-Migration-2026/blob/523bf13cf30fddfec1a0b7e23ffacbf14e9027fd/kubernetes/evidence/milestone3/restore-verification-20261130.md) and the evidence README for limitations. Do not apply the whole monitoring tree recursively or run a restore automatically. The final recorded availability and cross-team metrics are in [final-recorded-results](../../../docs/milestone3/final-recorded-results.md).
 
 Historical normalized manifests remain in Git at commit `0b011626214d30e280f47dfebf4ed2c95dd8cf28` for auditability only.
