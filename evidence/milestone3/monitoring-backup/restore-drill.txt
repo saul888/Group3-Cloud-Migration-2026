@@ -1,0 +1,32 @@
+[drill] newest backup: /backups/rs0-20261128T230923Z.archive.gz
+/backups/rs0-20261128T230923Z.archive.gz: OK
+2026-11-28T23:16:53.536+0000	preparing collections to restore from
+2026-11-28T23:16:53.537+0000	don't know what to do with subdirectory `flash_tans_db`, skipping...
+2026-11-28T23:16:53.537+0000	don't know what to do with subdirectory ``, skipping...
+2026-11-28T23:16:53.537+0000	don't know what to do with subdirectory `admin`, skipping...
+2026-11-28T23:16:53.548+0000	reading metadata for `restore_drill.customers` from "archive `/backups/rs0-20261128T230923Z.archive.gz`"
+2026-11-28T23:16:53.549+0000	reading metadata for `restore_drill.products` from "archive `/backups/rs0-20261128T230923Z.archive.gz`"
+2026-11-28T23:16:53.549+0000	reading metadata for `restore_drill.orders` from "archive `/backups/rs0-20261128T230923Z.archive.gz`"
+2026-11-28T23:16:53.585+0000	restoring `restore_drill.products` from "archive `/backups/rs0-20261128T230923Z.archive.gz`"
+2026-11-28T23:16:53.639+0000	finished restoring `restore_drill.products` (11 documents, 0 failures)
+2026-11-28T23:16:53.679+0000	restoring `restore_drill.orders` from "archive `/backups/rs0-20261128T230923Z.archive.gz`"
+2026-11-28T23:16:53.692+0000	finished restoring `restore_drill.orders` (0 documents, 0 failures)
+2026-11-28T23:16:53.723+0000	restoring `restore_drill.customers` from "archive `/backups/rs0-20261128T230923Z.archive.gz`"
+2026-11-28T23:16:53.734+0000	finished restoring `restore_drill.customers` (0 documents, 0 failures)
+2026-11-28T23:16:53.734+0000	restoring indexes for collection `restore_drill.customers` from metadata
+2026-11-28T23:16:53.734+0000	index: &idx.IndexDocument{Options:bson.M{"name":"id_1", "unique":true, "v":2}, Key:bson.D{bson.E{Key:"id", Value:1}}, PartialFilterExpression:(*bson.D)(nil)}
+2026-11-28T23:16:53.734+0000	restoring indexes for collection `restore_drill.products` from metadata
+2026-11-28T23:16:53.734+0000	index: &idx.IndexDocument{Options:bson.M{"name":"id_1", "unique":true, "v":2}, Key:bson.D{bson.E{Key:"id", Value:1}}, PartialFilterExpression:(*bson.D)(nil)}
+2026-11-28T23:16:53.734+0000	restoring indexes for collection `restore_drill.orders` from metadata
+2026-11-28T23:16:53.734+0000	index: &idx.IndexDocument{Options:bson.M{"name":"id_1", "unique":true, "v":2}, Key:bson.D{bson.E{Key:"id", Value:1}}, PartialFilterExpression:(*bson.D)(nil)}
+2026-11-28T23:16:53.959+0000	11 document(s) restored successfully. 0 document(s) failed to restore.
+[drill] restore took 1 s (recovery time for this data size)
+[drill] products   live=11  restored=11  MATCH
+[drill] customers  live=0  restored=0  MATCH
+[drill] orders     live=0  restored=0  MATCH
+[drill] Team 3 items in restored copy: 3
+        {"name":"Team 3 Cloud Engineer Hoodie","price":45,"stock":30}
+        {"name":"Team 3 Kigali Coffee Mug","price":15,"stock":40}
+        {"name":"Team 3 Cloud Computing T-Shirt","price":25,"stock":50}
+[drill] scratch database restore_drill removed
+[drill] RESULT: RESTORE VERIFIED

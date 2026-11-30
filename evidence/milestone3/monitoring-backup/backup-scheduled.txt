@@ -1,0 +1,20 @@
+[backup] start 20261129T020001Z
+2026-11-29T02:00:01.066+0000	writing `admin.system.users` to "archive `/backups/rs0-20261129T020001Z.archive.gz.partial`"
+2026-11-29T02:00:01.070+0000	done dumping `admin.system.users` (5 documents)
+2026-11-29T02:00:01.071+0000	writing `admin.system.version` to "archive `/backups/rs0-20261129T020001Z.archive.gz.partial`"
+2026-11-29T02:00:01.116+0000	done dumping `admin.system.version` (2 documents)
+2026-11-29T02:00:01.116+0000	writing `flash_tans_db.products` to "archive `/backups/rs0-20261129T020001Z.archive.gz.partial`"
+2026-11-29T02:00:01.116+0000	writing `flash_tans_db.customers` to "archive `/backups/rs0-20261129T020001Z.archive.gz.partial`"
+2026-11-29T02:00:01.141+0000	writing `flash_tans_db.orders` to "archive `/backups/rs0-20261129T020001Z.archive.gz.partial`"
+2026-11-29T02:00:01.146+0000	done dumping `flash_tans_db.products` (11 documents)
+2026-11-29T02:00:01.151+0000	done dumping `flash_tans_db.orders` (0 documents)
+2026-11-29T02:00:01.153+0000	done dumping `flash_tans_db.customers` (0 documents)
+2026-11-29T02:00:01.155+0000	writing captured oplog to ``
+2026-11-29T02:00:01.213+0000		dumped 1 oplog entry
+[backup] wrote 4.0K to /backups/rs0-20261129T020001Z.archive.gz
+[backup] archives now on disk:
+total 16K
+-rw-r--r-- 1 mongodb mongodb 3.5K Nov 28 23:09 rs0-20261128T230923Z.archive.gz
+-rw-r--r-- 1 mongodb mongodb  107 Nov 28 23:09 rs0-20261128T230923Z.archive.gz.sha256
+-rw-r--r-- 1 mongodb mongodb 3.5K Nov 29 02:00 rs0-20261129T020001Z.archive.gz
+-rw-r--r-- 1 mongodb mongodb  107 Nov 29 02:00 rs0-20261129T020001Z.archive.gz.sha256
