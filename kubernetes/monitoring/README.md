@@ -14,8 +14,7 @@ helm upgrade --install kps prometheus-community/kube-prometheus-stack --version 
   -n monitoring -f kubernetes/monitoring/helm/kube-prometheus-stack-values.yaml --wait --timeout 10m
 helm upgrade --install blackbox prometheus-community/prometheus-blackbox-exporter --version 12.0.0 \
   -n monitoring -f kubernetes/monitoring/helm/blackbox-exporter-values.yaml --wait
-helm upgrade --install mongodb-exporter prometheus-community/prometheus-mongodb-exporter --version 4.1.0 \
-  -n flashtans-db -f kubernetes/monitoring/helm/mongodb-exporter-values.yaml --wait
+kubectl apply -f kubernetes/monitoring/milestone3/mongodb-exporter.yaml
 kubectl apply -f kubernetes/monitoring/alerts/flashtans-alerts.yaml
 kubectl apply -f kubernetes/monitoring/
 ```
