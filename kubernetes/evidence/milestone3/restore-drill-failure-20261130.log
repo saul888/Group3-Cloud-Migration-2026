@@ -1,0 +1,33 @@
+[drill] newest backup: /backups/rs0-20261130T172703Z.archive.gz
+[drill] backup-time manifest: {"products":11,"customers":0,"orders":0,"team3":[{"name":"Team 3 Cloud Computing T-Shirt","price":25,"stock":50},{"name":"Team 3 Cloud Engineer Hoodie","price":45,"stock":30},{"name":"Team 3 Kigali Coffee Mug","price":15,"stock":40}]}
+/backups/rs0-20261130T172703Z.archive.gz: OK
+2026-11-30T17:28:10.087+0000    preparing collections to restore from
+2026-11-30T17:28:10.089+0000    don't know what to do with subdirectory `flash_tans_db`, skipping...
+2026-11-30T17:28:10.089+0000    don't know what to do with subdirectory ``, skipping...
+2026-11-30T17:28:10.089+0000    don't know what to do with subdirectory `admin`, skipping...
+2026-11-30T17:28:10.099+0000    reading metadata for `restore_drill.customers` from "archive `/backups/rs0-20261130T172703Z.archive.gz`"
+2026-11-30T17:28:10.100+0000    reading metadata for `restore_drill.products` from "archive `/backups/rs0-20261130T172703Z.archive.gz`"
+2026-11-30T17:28:10.100+0000    reading metadata for `restore_drill.orders` from "archive `/backups/rs0-20261130T172703Z.archive.gz`"
+2026-11-30T17:28:10.132+0000    restoring `restore_drill.customers` from "archive `/backups/rs0-20261130T172703Z.archive.gz`"
+2026-11-30T17:28:10.145+0000    finished restoring `restore_drill.customers` (0 documents, 0 failures)
+2026-11-30T17:28:10.181+0000    restoring `restore_drill.products` from "archive `/backups/rs0-20261130T172703Z.archive.gz`"
+2026-11-30T17:28:10.221+0000    finished restoring `restore_drill.products` (11 documents, 0 failures)
+2026-11-30T17:28:10.254+0000    restoring `restore_drill.orders` from "archive `/backups/rs0-20261130T172703Z.archive.gz`"
+2026-11-30T17:28:10.266+0000    finished restoring `restore_drill.orders` (0 documents, 0 failures)
+2026-11-30T17:28:10.266+0000    restoring indexes for collection `restore_drill.customers` from metadata
+2026-11-30T17:28:10.266+0000    index: &idx.IndexDocument{Options:bson.M{"name":"id_1", "unique":true, "v":2}, Key:bson.D{bson.E{Key:"id", Value:1}}, PartialFilterExpression:(*bson.D)(nil)}
+2026-11-30T17:28:10.266+0000    restoring indexes for collection `restore_drill.products` from metadata
+2026-11-30T17:28:10.267+0000    index: &idx.IndexDocument{Options:bson.M{"name":"id_1", "unique":true, "v":2}, Key:bson.D{bson.E{Key:"id", Value:1}}, PartialFilterExpression:(*bson.D)(nil)}
+2026-11-30T17:28:10.267+0000    restoring indexes for collection `restore_drill.orders` from metadata
+2026-11-30T17:28:10.267+0000    index: &idx.IndexDocument{Options:bson.M{"name":"id_1", "unique":true, "v":2}, Key:bson.D{bson.E{Key:"id", Value:1}}, PartialFilterExpression:(*bson.D)(nil)}
+2026-11-30T17:28:10.485+0000    11 document(s) restored successfully. 0 document(s) failed to restore.
+[drill] restore took 1 s
+[drill] TEST MODE: expected product count deliberately increased by 1
+[drill] products   backup=12  restored=11  MISMATCH
+[drill] customers  backup=0  restored=0  MATCH
+[drill] orders     backup=0  restored=0  MATCH
+[drill] Team 3 Cloud Computing T-Shirt   price 25/25  stock 50/50  MATCH
+[drill] Team 3 Cloud Engineer Hoodie     price 45/45  stock 30/30  MATCH
+[drill] Team 3 Kigali Coffee Mug         price 15/15  stock 40/40  MATCH
+[drill] scratch database restore_drill removed
+[drill] RESULT: VERIFICATION FAILED

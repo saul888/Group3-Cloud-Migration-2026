@@ -1,0 +1,29 @@
+# Group 3 - Milestone 3 - Blackbox Exporter: probes the PUBLIC app URL like a
+# real user (DNS -> Azure -> HAProxy -> Traefik -> app) every 30 seconds.
+# Chart: prometheus-community/prometheus-blackbox-exporter 12.0.0, release "blackbox", namespace "monitoring"
+fullnameOverride: blackbox-exporter
+
+config:
+  modules:
+    http_2xx:
+      prober: http
+      timeout: 10s
+      http:
+        follow_redirects: true
+        preferred_ip_protocol: ip4
+        valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+        # Any 2xx is success. Invalid/expired TLS counts as failure.
+
+resources:
+  requests: { cpu: 10m, memory: 32Mi }
+  limits: { memory: 96Mi }
+
+serviceMonitor:
+  enabled: true
+  defaults:
+    interval: 30s        # PDF: probe at least every 30 seconds
+    scrapeTimeout: 15s
+    module: http_2xx
+  targets:
+    - name: flashtans-app            # becomes label target="flashtans-app"
+      url: https://app.team3.group9.xyz

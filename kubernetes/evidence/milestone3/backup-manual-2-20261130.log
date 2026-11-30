@@ -1,0 +1,26 @@
+[backup] start 20261130T172703Z
+2026-11-30T17:27:03.972+0000    writing `admin.system.users` to "archive `/backups/rs0-20261130T172703Z.archive.gz.partial`"
+2026-11-30T17:27:03.979+0000    done dumping `admin.system.users` (5 documents)
+2026-11-30T17:27:03.979+0000    writing `admin.system.version` to "archive `/backups/rs0-20261130T172703Z.archive.gz.partial`"
+2026-11-30T17:27:03.992+0000    done dumping `admin.system.version` (2 documents)
+2026-11-30T17:27:03.992+0000    writing `flash_tans_db.products` to "archive `/backups/rs0-20261130T172703Z.archive.gz.partial`"
+2026-11-30T17:27:03.992+0000    writing `flash_tans_db.customers` to "archive `/backups/rs0-20261130T172703Z.archive.gz.partial`"
+2026-11-30T17:27:03.994+0000    writing `flash_tans_db.orders` to "archive `/backups/rs0-20261130T172703Z.archive.gz.partial`"
+2026-11-30T17:27:04.053+0000    done dumping `flash_tans_db.customers` (0 documents)
+2026-11-30T17:27:04.054+0000    done dumping `flash_tans_db.products` (11 documents)
+2026-11-30T17:27:04.058+0000    done dumping `flash_tans_db.orders` (0 documents)
+2026-11-30T17:27:04.060+0000    writing captured oplog to ``
+2026-11-30T17:27:04.061+0000            dumped 1 oplog entry
+[backup] manifest: {"products":11,"customers":0,"orders":0,"team3":[{"name":"Team 3 Cloud Computing T-Shirt","price":25,"stock":50},{"name":"Team 3 Cloud Engineer Hoodie","price":45,"stock":30},{"name":"Team 3 Kigali Coffee Mug","price":15,"stock":40}]}
+[backup] wrote 4.0K to /backups/rs0-20261130T172703Z.archive.gz
+[backup] archives now on disk:
+total 36K
+-rw-r--r-- 1 mongodb mongodb 3.5K Nov 28 23:09 rs0-20261128T230923Z.archive.gz
+-rw-r--r-- 1 mongodb mongodb  107 Nov 28 23:09 rs0-20261128T230923Z.archive.gz.sha256
+-rw-r--r-- 1 mongodb mongodb 3.5K Nov 29 02:00 rs0-20261129T020001Z.archive.gz
+-rw-r--r-- 1 mongodb mongodb  107 Nov 29 02:00 rs0-20261129T020001Z.archive.gz.sha256
+-rw-r--r-- 1 mongodb mongodb 3.5K Nov 30 02:00 rs0-20261130T020001Z.archive.gz
+-rw-r--r-- 1 mongodb mongodb  107 Nov 30 02:00 rs0-20261130T020001Z.archive.gz.sha256
+-rw-r--r-- 1 mongodb mongodb 3.4K Nov 30 17:27 rs0-20261130T172703Z.archive.gz
+-rw-r--r-- 1 mongodb mongodb  235 Nov 30 17:27 rs0-20261130T172703Z.archive.gz.manifest.json
+-rw-r--r-- 1 mongodb mongodb  107 Nov 30 17:27 rs0-20261130T172703Z.archive.gz.sha256

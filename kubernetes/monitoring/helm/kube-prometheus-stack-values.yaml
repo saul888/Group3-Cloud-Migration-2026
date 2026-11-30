@@ -1,0 +1,73 @@
+# Group 3 - Milestone 3 (Phase 5) - Prometheus + Alertmanager + exporters
+# Chart: prometheus-community/kube-prometheus-stack 94.2.0, release "kps", namespace "monitoring"
+# Owner: Uwimbabazi Keza
+#
+# Grafana is NOT installed by this chart: we keep our own Grafana Deployment
+# (kubernetes/monitoring/20-grafana-deployment.yaml) because John's Ingress and
+# TLS certificate for monitor.team3.group9.xyz already point at it.
+fullnameOverride: kps
+
+grafana:
+  enabled: false
+
+# kubeadm binds these control-plane components to 127.0.0.1, so Prometheus
+# cannot scrape them. Turning them (and their alert rules) off avoids false
+# "component down" alerts.
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeEtcd: { enabled: false }
+kubeProxy: { enabled: false }
+defaultRules:
+  rules:
+    etcd: false
+    kubeControllerManager: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+    kubeProxy: false
+    windows: false
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 30s
+    evaluationInterval: 30s
+    retention: 7d
+    retentionSize: 4GB
+    # Pick up ServiceMonitors / PrometheusRules from any namespace and release
+    # (blackbox exporter, MongoDB exporter, our own alert rules).
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 200m, memory: 512Mi }
+      limits: { memory: 1Gi }
+    # Keep metrics across pod restarts and Azure VM stop/start.
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: local-path-retain
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 5Gi
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests: { cpu: 20m, memory: 48Mi }
+      limits: { memory: 128Mi }
+
+prometheusOperator:
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { memory: 256Mi }
+
+kube-state-metrics:
+  resources:
+    requests: { cpu: 20m, memory: 64Mi }
+    limits: { memory: 192Mi }
+
+prometheus-node-exporter:
+  resources:
+    requests: { cpu: 20m, memory: 32Mi }
+    limits: { memory: 96Mi }

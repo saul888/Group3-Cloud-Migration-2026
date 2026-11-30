@@ -1,0 +1,105 @@
+# Owner: Uwimbabazi Keza. Tested 2026-11-30; normalized from verified live spec matching the supplied YAML.
+apiVersion: "batch/v1"
+kind: "CronJob"
+metadata:
+  labels:
+    app.kubernetes.io/name: "mongodb-backup"
+  name: "mongodb-backup"
+  namespace: "flashtans-db"
+spec:
+  concurrencyPolicy: "Forbid"
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 900
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: "mongodb-backup"
+        spec:
+          automountServiceAccountToken: false
+          containers:
+            -
+              args:
+                - |
+                  set -euo pipefail
+                  ts=$(date -u +%Y%m%dT%H%M%SZ)
+                  out="/backups/rs0-${ts}.archive.gz"
+                  echo "[backup] start ${ts}"
+                  mongodump --uri="$MONGO_BACKUP_URI" --readPreference=secondaryPreferred \
+                            --oplog --gzip --archive="${out}.partial"
+                  mv "${out}.partial" "${out}"          # only complete archives get the final name
+                  sha256sum "${out}" > "${out}.sha256"
+                  # Record what this backup should contain, so the restore drill can
+                  # compare against backup-time data instead of the (changing) live DB.
+                  mongosh "$MONGO_BACKUP_URI" --quiet --norc --eval '
+                    db.getMongo().setReadPref("secondaryPreferred");
+                    const d = db.getSiblingDB("flash_tans_db");
+                    print(JSON.stringify({
+                      products: d.products.countDocuments({}),
+                      customers: d.customers.countDocuments({}),
+                      orders: d.orders.countDocuments({}),
+                      team3: d.products.find({ name: /^Team 3 / }, { _id: 0, name: 1, price: 1, stock: 1 })
+                                .sort({ name: 1 }).toArray()
+                    }));' > "${out}.manifest.json"
+                  echo "[backup] manifest: $(cat "${out}.manifest.json")"
+                  echo "[backup] wrote $(du -h "${out}" | cut -f1) to ${out}"
+                  # retention: keep the newest 7 archives
+                  ls -1t /backups/rs0-*.archive.gz | tail -n +8 | while read -r old; do
+                    rm -f "$old" "$old.sha256" "$old.manifest.json"; echo "[backup] removed old ${old}"; done
+                  echo "[backup] archives now on disk:"; ls -lh /backups/
+              command:
+                - "/bin/bash"
+                - "-c"
+              env:
+                -
+                  name: "MONGO_BACKUP_URI"
+                  valueFrom:
+                    secretKeyRef:
+                      key: "MONGO_BACKUP_URI"
+                      name: "mongodb-backup-uri"
+                -
+                  name: "HOME"
+                  value: "/tmp"
+              image: "mongo:8.0.38"
+              name: "mongodump"
+              resources:
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"
+                requests:
+                  cpu: "50m"
+                  memory: "64Mi"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - "ALL"
+              volumeMounts:
+                -
+                  mountPath: "/backups"
+                  name: "backups"
+                -
+                  mountPath: "/tmp"
+                  name: "tmp"
+          restartPolicy: "Never"
+          securityContext:
+            fsGroup: 999
+            runAsGroup: 999
+            runAsNonRoot: true
+            runAsUser: 999
+            seccompProfile:
+              type: "RuntimeDefault"
+          volumes:
+            -
+              name: "backups"
+              persistentVolumeClaim:
+                claimName: "mongodb-backups"
+            -
+              emptyDir:
+                sizeLimit: "64Mi"
+              name: "tmp"
+  schedule: "0 2 * * *"
+  successfulJobsHistoryLimit: 3
+  timeZone: "Etc/UTC"
