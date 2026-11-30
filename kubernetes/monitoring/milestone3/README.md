@@ -1,23 +1,27 @@
-# Monitoring and backup — Milestone 3 deployment supplement
+# MongoDB exporter and monitoring integration — Milestone 3
 
-These files reproduce the observed monitoring and backup configuration, with generated Kubernetes metadata removed. This is a supplement to the existing repository deployment instructions, not a replacement or a tested fresh-cluster installation. Use only on an authorized cluster. Do not apply this directory recursively: Helm values are not Kubernetes manifests and the restore Job must be run intentionally.
+This directory retains only the working MongoDB exporter manifest from Denzel's verification, in the same path referenced by Keza's PR #24. Keza's original monitoring and backup manifests are the canonical sources, not the normalized copies previously present here. The raw verification evidence remains at [evidence/milestone3/monitoring-backup](../../../evidence/milestone3/monitoring-backup/README.md).
 
-Prerequisites: existing `monitoring` and `flashtans-db` namespaces; working Kubernetes and MongoDB rs0; `local-path-retain` storage class; the existing Grafana Service, PVC and ingress from Milestone 2; John's NetworkPolicy allowing the backup and exporter pod labels to reach TCP 27017; Helm and access to the Prometheus community chart repository. Provision these Secret references securely before starting workloads (never put values in Git): `monitoring/grafana-admin` keys `GF_SECURITY_ADMIN_USER`, `GF_SECURITY_ADMIN_PASSWORD`; `flashtans-db/mongodb-backup-uri` key `MONGO_BACKUP_URI`; `flashtans-db/mongodb-exporter-uri` key `mongodb-uri`. The latter two must reference actual authenticated MongoDB users authorized for backup/restore and monitoring respectively. Exact user creation and grants were not exported; confirm them with Keza or an authorized DBA before reproducing from scratch. Do not use the application admin account as a shortcut.
+## Integration and prerequisites
 
-From this directory on a new authorized cluster, after prerequisites:
+- PR #22: exporter Deployment, Service and ServiceMonitor, verification evidence and SLA handoff.
+- PR #24: canonical baseline monitoring, dashboards, alerts and backup/restore: `kubernetes/monitoring/` and `kubernetes/backup/`. Merge #22 before #24, or coordinate the two; the #24 README references the exporter path here.
+- PR #23: subsequent live hardening overlays under `kubernetes/hardening/`. After merging all three, use Keza's original Helm values with the PR #23 overlays (including the Blackbox CPU limit); do not replace the baseline Helm values with the overlay alone. See [PR #23](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/23).
+- Working MongoDB rs0, namespace `flashtans-db`, Prometheus Operator CRDs, and John's merged MongoDB ingress NetworkPolicy must exist. Prometheus must discover ServiceMonitors in the database namespace. Securely provision `flashtans-db/mongodb-exporter-uri` with key `mongodb-uri`, referencing an authenticated monitoring user (clusterMonitor on admin and read on local, as documented by Keza). Verify the account and URI with an authorized DBA; never commit credentials. The backup user and Grafana admin Secret are separate prerequisites for Keza's stack.
+
+On an authorized cluster, after the monitoring stack and Secret are ready, from repository root:
 
 ```sh
-helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-helm repo update
-helm upgrade --install kps prometheus-community/kube-prometheus-stack --namespace monitoring --version 94.2.0 -f prometheus-values.yaml --wait
-helm upgrade --install blackbox prometheus-community/prometheus-blackbox-exporter --namespace monitoring --version 12.0.0 -f blackbox-values.yaml --wait
-kubectl apply -f grafana-config.yaml -f grafana-deployment.yaml
-kubectl apply -f alert-rules.yaml -f mongodb-exporter.yaml
-kubectl apply -f backup-pvc.yaml -f backup-cronjob.yaml
+kubectl apply -f kubernetes/monitoring/milestone3/mongodb-exporter.yaml
+kubectl -n flashtans-db rollout status deployment/mongodb-exporter --timeout=180s
+kubectl -n flashtans-db get service mongodb-exporter
+kubectl -n flashtans-db get servicemonitor mongodb-exporter
 ```
 
-The Blackbox ServiceMonitor is created by the chart. Do not create a duplicate. Existing Grafana provisioned JSON is preserved; the dashboard's availability, response time, certificate expiry, CPU, memory, pod and MongoDB panels use the Prometheus data source. The exported Helm values are as deployed, including chart retention and storage configuration; no independent clean installation has been executed. These commands are for reproduction, not a request to upgrade the currently working deployment. Use `kubectl rollout status` and Prometheus target checks before relying on monitoring. Backup PVC is local, not cross-node durable storage.
+Check Prometheus for `mongodb_up = 1`, `sum by (type) (rate(mongodb_op_counters_total[2m]))`, and `sum(mongodb_connections{state="current"})`. Confirm that the Grafana DB operations and connections panels display data. TCP probes check the metrics port; successful scrapes and mongodb_up are needed to verify actual database access. The exporter was verified on the existing cluster; this handoff is not a fresh-install test. No live deployment is requested by this PR.
 
-## Restore drill (only on authorization)
+## Restore and reporting boundaries
 
-First ensure the scheduled backup has succeeded and its archive/checksum are on the mounted PVC. Verify `restore_drill` is a reserved, disposable scratch database, no other job uses it, and production data is not being modified by the drill. Apply `restore-drill.yaml` only if no Job of that name already exists; for a repeat, coordinate a unique Job name or remove the old completed Job after saving its logs. Do not apply this automatically. Check `kubectl -n flashtans-db logs job/mongodb-restore-drill` for `RESULT: RESTORE VERIFIED`, matched counts and three Team 3 products. The observed script does not exit nonzero on count mismatch. This is an application-collection recovery drill, not a full production restore or oplog-replay validation. Preserve backup archives privately. See the evidence folder for actual timed results.
+Use only Keza's canonical restore drill in PR #24 after her failure-handling fix has been tested. Wait for a successful backup, verify its checksum, reserve the scratch database, and never target production with --drop. Historical evidence in this PR predates the correction; see the evidence README for limitations. Do not apply the whole monitoring tree recursively or run a restore automatically. The final recorded availability and cross-team metrics are in [final-recorded-results](../../../docs/milestone3/final-recorded-results.md).
+
+Historical normalized manifests remain in Git at commit `0b011626214d30e280f47dfebf4ed2c95dd8cf28` for auditability only.
