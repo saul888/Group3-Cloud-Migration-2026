@@ -1,6 +1,6 @@
 # Group 3 — Milestone 3 final recorded results and report handoff
 
-Prepared 30 November 2026 from the team's recorded experiments; not a new live test. Use these values consistently. PRs #21, #22, #23 and #24 must still be reviewed and integrated.
+Prepared 30 November 2026 from the team's recorded experiments; not a new live test. Use these values consistently. PRs #21, #22, #23 and #24 are now merged into main. Review scopes and limitations are recorded in the PR history.
 
 | Measure | Recorded result | Source |
 |---|---|---|

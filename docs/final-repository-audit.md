@@ -1,0 +1,28 @@
+# Final repository audit — 30 November 2026
+
+Basis: merged main at c03c1172e0b58215267cba015f8ef6a9271c4c75; official Fall26_04-646A_Final_Exam_Project-1.pdf and Canvas Final Exam Project 2026.pdf detailed rubric. Repository/evidence inspection, not an independent live rerun or awarded marks.
+
+| Rubric area | Weight | Evidence and remaining work |
+|---|---:|---|
+| Planning & analysis | 15 | [Strategy/risk/rollback](milestone1_planning.md); [SLA/TCO/PUE](milestone3/security-tco-pue.md). 99.5612% of available samples; no measured facility PUE or actual full TCO. |
+| OpenStack automation | 10 | [Terraform](../infrastructure/terraform/), [Milestone 1 evidence](../evidence/milestone1/infrastructure/); current security.tf limits SSH and ingress NodePorts to host source. Existing deployment validated historically; clean apply not rerun. |
+| Kubernetes | 15 | [Cluster](../kubernetes/README.md), [HPA and self-healing](../evidence/milestone3/autoscaling/), [hardening](../kubernetes/hardening/README.md). 27/27 regular workload containers with resources; 22/27 both probes. Detailed rubric awards 3 for all, 2 for most; literal full probe credit not established. Live demonstration pending. |
+| App and database migration | 15 | [Milestone 2 index](milestone2_submission_index.md): 3-member rs0 and PVCs, both app sources and Dockerfiles, ETL with reconciliation, legacy UI/SQL evidence, 8 imported/11 total, 3 Team 3 items; live demonstration pending. |
+| Public access/TLS | 10 | [Public access](../infrastructure/public-access/README.md): both domains, staging then production, redirects, FIP HTTPS 30443, Horizon restricted. External populated storefront screenshot and live demo still required/useful; raw 30300 not separately tested and not an explicit requirement. |
+| Security & supply chain | 10 | [Scout](../evidence/milestone3/autoscaling/docker-scout/README.md), [NetworkPolicy](../infrastructure/kubernetes/networkpolicy/mongodb-restricted-ingress.yaml), [Grafana/secret scan](../evidence/milestone3/cluster-hardening/). Zero fixable critical/high detected in scanned v2.0.3 at scan time, two residual Scout policy categories; historical secret scan coverage limited. MongoDB 4.4 EOL/AVX constraint disclosed. |
+| Teamwork | 5 | Three named contributors and merged PRs. #19/#21 peer approval on current revisions; #22 reviewed with requested doc follow-up; #23 earlier peer review plus later documentation update and author verification; #24 John's peer comments and authorized AI-assisted review approval. Do not claim independent peer approval of every latest revision. Contribution appendix in final PDF and slides still required. |
+| Report/presentation/code/README | 20 | Code and manifests present; [deployment guide](deployment-guide.md) improves integration instructions. Clean rebuild and exact DevStack/secure Metrics Server bootstrap remain unverified. Final PDF 10–20 pages, diagram internet→pod, 1–2 page runbook, slides, all-member 10-minute live demo and Q&A pending. |
+
+## Phase 5 implementation evidence
+
+[Final results](milestone3/final-recorded-results.md) and [monitoring/backup](../evidence/milestone3/monitoring-backup/) cover required security, Docker Scout, dashboard/alert firing, daily PVC backups and timed restore, HPA load/Grafana and final analysis. Corrected normal/failure [restore verification](../kubernetes/evidence/milestone3/restore-verification-20261130.md) is now on main. All recent implementation PRs #19/#21/#22/#23/#24 merged. Historical #13 kickoff plan superseded by #15–17 and #19; closed without merge.
+
+## Before final submission
+
+- Confirm Canvas milestone 3 submission; GitHub is not Canvas. Final deadline Dec 6 before 11:59 PM; presentation Dec 7.
+- Obtain teammate review of final documentation PR. Clarify five remaining probes with TA; do not claim full marks.
+- Verify actual final live health, public storefront with three products, Grafana, database status, and TLS externally. Check full README for fresh install, including missing host bootstrap details and untested secret/metrics setup. Do not risk existing deployment for an unnecessary rebuild.
+- Reconcile final report with rubric and evidence; add architecture, runbook and detailed individual contributions. Prepare slides, rehearse all demo items and Q&A.
+- Preserve original test evidence; distinguish measured results, historical observations, estimates and limitations.
+
+No grade prediction or claim of full compliance. This audit has not changed the running environment.
