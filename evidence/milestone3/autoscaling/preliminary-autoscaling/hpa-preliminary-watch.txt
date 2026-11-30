@@ -1,0 +1,25 @@
+NAME            REFERENCE                  TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%   2         4         2          31m
+flashtans-app   Deployment/flashtans-app   cpu: 156%/60%   2         4         2          32m
+flashtans-app   Deployment/flashtans-app   cpu: 225%/60%   2         4         4          32m
+flashtans-app   Deployment/flashtans-app   cpu: 169%/60%   2         4         4          33m
+flashtans-app   Deployment/flashtans-app   cpu: 130%/60%   2         4         4          33m
+flashtans-app   Deployment/flashtans-app   cpu: 122%/60%   2         4         4          33m
+flashtans-app   Deployment/flashtans-app   cpu: 35%/60%    2         4         4          34m
+flashtans-app   Deployment/flashtans-app   cpu: 4%/60%     2         4         4          34m
+flashtans-app   Deployment/flashtans-app   cpu: 6%/60%     2         4         4          34m
+flashtans-app   Deployment/flashtans-app   cpu: 4%/60%     2         4         4          34m
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%     2         4         4          35m
+flashtans-app   Deployment/flashtans-app   cpu: 4%/60%     2         4         4          36m
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%     2         4         4          37m
+flashtans-app   Deployment/flashtans-app   cpu: 4%/60%     2         4         4          38m
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%     2         4         4          38m
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%     2         4         3          39m
+flashtans-app   Deployment/flashtans-app   cpu: 4%/60%     2         4         2          39m
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%     2         4         2          39m
+flashtans-app   Deployment/flashtans-app   cpu: 4%/60%     2         4         2          39m
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%     2         4         2          40m
+flashtans-app   Deployment/flashtans-app   cpu: 4%/60%     2         4         2          41m
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%     2         4         2          41m
+flashtans-app   Deployment/flashtans-app   cpu: 4%/60%     2         4         2          41m
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%     2         4         2          44m

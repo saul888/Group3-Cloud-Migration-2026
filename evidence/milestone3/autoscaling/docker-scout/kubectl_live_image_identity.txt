@@ -1,0 +1,7 @@
+Source: terminal output pasted by Denzel in the conversation on 2026-11-27; transcribed verbatim below. Not a fresh execution.
+
+ubuntu@john:~$ kubectl -n flashtans get pods -l app.kubernetes.io/name=flashtans-app -o custom-columns='POD:.metadata.name,IMAGE:.spec.containers[0].image,IMAGEID:.status.containerStatuses[0].imageID'
+POD                              IMAGE                                    IMAGEID
+flashtans-app-764f5dc64f-kv2sv   renzel001/team3-flashtans-mongo:v2.0.3   sha256:ec6378ed4e226fdc1a73f70421c081aee5ef8d38aa843b548fbdfbfefeb59af8
+flashtans-app-764f5dc64f-pnjzh   renzel001/team3-flashtans-mongo:v2.0.3   sha256:ec6378ed4e226fdc1a73f70421c081aee5ef8d38aa843b548fbdfbfefeb59af8
+ubuntu@john:~$

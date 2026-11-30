@@ -1,0 +1,13 @@
+NAME            REFERENCE                  TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%   2         4         4          37m
+flashtans-app   Deployment/flashtans-app   cpu: 4%/60%   2         4         4          38m
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%   2         4         4          38m
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%   2         4         3          39m
+flashtans-app   Deployment/flashtans-app   cpu: 4%/60%   2         4         2          39m
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%   2         4         2          39m
+flashtans-app   Deployment/flashtans-app   cpu: 4%/60%   2         4         2          39m
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%   2         4         2          40m
+flashtans-app   Deployment/flashtans-app   cpu: 4%/60%   2         4         2          41m
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%   2         4         2          41m
+flashtans-app   Deployment/flashtans-app   cpu: 4%/60%   2         4         2          41m
+flashtans-app   Deployment/flashtans-app   cpu: 3%/60%   2         4         2          44m

@@ -1,0 +1,7 @@
+NAME                            READY   STATUS      RESTARTS       AGE
+backup-manual-1-xtv4n           0/1     Completed   0              11h
+mongodb-0                       2/2     Running     10 (12h ago)   6d13h
+mongodb-1                       2/2     Running     10 (12h ago)   6d14h
+mongodb-2                       2/2     Running     10 (12h ago)   6d14h
+mongodb-backup-29931960-klcsn   0/1     Completed   0              8h
+mongodb-restore-drill-6db6t     0/1     Completed   0              11h

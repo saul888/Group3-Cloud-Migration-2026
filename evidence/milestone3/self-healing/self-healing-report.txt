@@ -1,0 +1,47 @@
+===== SELF-HEALING TEST =====
+Sun Nov 29 15:46:04 UTC 2026
+deployment "flashtans-app" successfully rolled out
+===== BEFORE FAILURE =====
+NAME                             READY   STATUS    RESTARTS   AGE   IP               NODE     NOMINATED NODE   READINESS GATES
+flashtans-app-764f5dc64f-gpr2k   1/1     Running   0          15h   10.244.54.125    denzel   <none>           <none>
+flashtans-app-764f5dc64f-hnk2p   1/1     Running   0          15h   10.244.249.190   keza     <none>           <none>
+Selected pod: flashtans-app-764f5dc64f-gpr2k
+===== SIMULATING POD FAILURE =====
+Sun Nov 29 15:46:15 UTC 2026
+pod "flashtans-app-764f5dc64f-gpr2k" deleted from flashtans namespace
+===== AUTOMATIC RECOVERY =====
+NAME                             READY   STATUS        RESTARTS   AGE   IP               NODE     NOMINATED NODE   READINESS GATES
+flashtans-app-764f5dc64f-66cms   0/1     Pending       0          0s    <none>           denzel   <none>           <none>
+flashtans-app-764f5dc64f-gpr2k   1/1     Terminating   0          15h   10.244.54.125    denzel   <none>           <none>
+flashtans-app-764f5dc64f-hnk2p   1/1     Running       0          15h   10.244.249.190   keza     <none>           <none>
+Waiting for deployment "flashtans-app" rollout to finish: 1 of 2 updated replicas are available...
+Waiting for deployment "flashtans-app" rollout to finish: 1 of 2 updated replicas are available...
+deployment "flashtans-app" successfully rolled out
+deployment "flashtans-app" successfully rolled out
+Original pod successfully removed.
+===== AFTER RECOVERY =====
+NAME                             READY   STATUS    RESTARTS   AGE    IP               NODE     NOMINATED NODE   READINESS GATES
+flashtans-app-764f5dc64f-66cms   1/1     Running   0          118s   10.244.54.75     denzel   <none>           <none>
+flashtans-app-764f5dc64f-hnk2p   1/1     Running   0          16h    10.244.249.190   keza     <none>           <none>
+NAME            READY   UP-TO-DATE   AVAILABLE   AGE
+flashtans-app   2/2     2            2           6d15h
+===== HTTP AVAILABILITY RESULTS =====
+Total requests: 120
+Successful requests: 120
+Failed requests: 0
+Observed availability: 100.00%
+===== DATA VALIDATION =====
+Products: 11
+Team 3 products: 3
+===== FINAL CLUSTER HEALTH =====
+NAME     STATUS   ROLES           AGE   VERSION
+denzel   Ready    worker          12d   v1.36.6
+john     Ready    control-plane   12d   v1.36.6
+keza     Ready    worker          12d   v1.36.6
+NAME      AVAILABLE   PROGRESSING   DEGRADED   SINCE   MESSAGE
+calico    True        False         False      43m     All objects available
+ippools   True        False         False      12d     All objects available
+tiers     True        False         False      12d     All objects available
+Sun Nov 29 15:48:13 UTC 2026
+Evidence saved in /home/ubuntu/self-healing-evidence
+===== TEST COMPLETED =====

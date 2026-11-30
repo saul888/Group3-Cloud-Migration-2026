@@ -1,0 +1,13 @@
+LAST SEEN   TYPE     REASON              OBJECT                                  MESSAGE
+4m51s       Normal   Scheduled           pod/flashtans-app-764f5dc64f-pm9sl      Successfully assigned flashtans/flashtans-app-764f5dc64f-pm9sl to keza
+4m51s       Normal   Scheduled           pod/flashtans-app-764f5dc64f-tbrrt      Successfully assigned flashtans/flashtans-app-764f5dc64f-tbrrt to denzel
+4m51s       Normal   SuccessfulCreate    replicaset/flashtans-app-764f5dc64f     Created pod: flashtans-app-764f5dc64f-tbrrt
+4m51s       Normal   SuccessfulCreate    replicaset/flashtans-app-764f5dc64f     Created pod: flashtans-app-764f5dc64f-pm9sl
+4m51s       Normal   SuccessfulRescale   horizontalpodautoscaler/flashtans-app   New size: 4; reason: cpu resource utilization (percentage of request) above target
+4m51s       Normal   ScalingReplicaSet   deployment/flashtans-app                Scaled up replica set flashtans-app-764f5dc64f from 2 to 4
+4m50s       Normal   Pulled              pod/flashtans-app-764f5dc64f-pm9sl      Container image "renzel001/team3-flashtans-mongo:v2.0.3" already present on machine and can be accessed by the pod
+4m50s       Normal   Created             pod/flashtans-app-764f5dc64f-pm9sl      Container created
+4m50s       Normal   Started             pod/flashtans-app-764f5dc64f-pm9sl      Container started
+4m50s       Normal   Pulled              pod/flashtans-app-764f5dc64f-tbrrt      Container image "renzel001/team3-flashtans-mongo:v2.0.3" already present on machine and can be accessed by the pod
+4m50s       Normal   Created             pod/flashtans-app-764f5dc64f-tbrrt      Container created
+4m50s       Normal   Started             pod/flashtans-app-764f5dc64f-tbrrt      Container started
