@@ -182,3 +182,14 @@ Before committing additional evidence:
 **Terraform security configuration:** `infrastructure/terraform/security.tf`
 
 Additional milestone evidence will be added as the application migration, ingress, security, monitoring, and operational verification phases progress.
+
+
+## Milestone 2 integration (23 November 2026)
+
+The evidence above was originally collected for Milestone 1. **Phases 3 and 4 have since been completed.** See the up-to-date [Milestone 2 submission index](../docs/milestone2_submission_index.md) for exact rubric mapping and the final report.
+
+- [Phase 3 production reconciliation and 11 products](milestone2/application-migration/)
+- [Kubernetes/MongoDB StatefulSet and resilience tests](milestone2/kubernetes-mongodb/README.md)
+- [Public TLS, DNS and direct Floating IP HTTPS evidence](milestone2/public-access/README.md)
+
+The earlier public storefront screenshot `16a` was taken before the final data migration and displays an empty product list. The later production reconciliation/cluster tests support the full 11-product count. The latest original terminal screenshot records the OpenStack Floating IP HTTPS route returning HTTP 200.

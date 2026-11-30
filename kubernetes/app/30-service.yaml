@@ -1,7 +1,9 @@
 # Group 3 - Phase 3 - Service for the Flash Tans app
 #  - Inside the cluster (and for John's Ingress):  flashtans-app.flashtans.svc.cluster.local:80
-#  - Phase 3 "expose via Floating IP" check:        http://172.24.4.107:30300
-#    (needs an OpenStack security-group rule for TCP 30300 from 172.24.4.1/32 - John's Terraform)
+#  - Verified Floating IP route: HTTPS to 172.24.4.107:30443 via Traefik
+#    while retaining app.team3.group9.xyz as TLS hostname; returned HTTP 200.
+#  - Raw app NodePort 30300 remains optional and is NOT opened by Terraform.
+#    Optional PR #18 for direct 30300 was closed without merging.
 apiVersion: v1
 kind: Service
 metadata:
