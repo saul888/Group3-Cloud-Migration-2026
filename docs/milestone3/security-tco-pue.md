@@ -3,7 +3,7 @@
 **Course:** 04-646A Cloud Computing Systems, Fall 2026  
 **Project:** Enterprise Cloud Migration (Flash Tans)  
 **Prepared for:** Milestone 3 (November 30, 2026) and final report (December 6, 2026)  
-**Scope:** Group 3's independently owned infrastructure-security, Kubernetes NetworkPolicy, cost/TCO, and PUE analysis. Shared SLA analysis and the backup integration test remain dependent on monitoring and backup evidence.
+**Scope:** Group 3's independently owned infrastructure-security, Kubernetes NetworkPolicy, cost/TCO, and PUE analysis. Includes the team's verified backup, restore, MongoDB monitoring, Grafana security and measured availability results. Original infrastructure-security, TCO and PUE analysis by John Akech; follow-up evidence integration by Denzel Mboya, with monitoring and backup implementation/tests by Uwimbabazi Keza.
 
 ## 1. Infrastructure context and architectural scope
 
@@ -16,14 +16,14 @@ The project implements an educational private-cloud migration using DevStack/Ope
 | Control | Implementation and purpose | Validation / evidence |
 |---|---|---|
 | Kubernetes Secrets | The application reads its MongoDB connection URI via a `secretKeyRef`; database credentials and the MongoDB replica-set keyfile are supplied through Kubernetes Secrets rather than embedded directly in application manifests. Secret contents are not disclosed in the report. | `evidence/milestone3/security/04-kubernetes-secrets-configured.png` |
-| MongoDB NetworkPolicy | `mongodb-restricted-ingress` in `flashtans-db` restricts TCP/27017 ingress to: (a) MongoDB-labeled peers for replica-set operation; (b) application-labeled pods in namespace `flashtans`; and (c) MongoDB backup-labeled pods in `flashtans-db`. This uses Calico's enforcement of Kubernetes NetworkPolicy. | Policy manifest: `infrastructure/kubernetes/networkpolicy/mongodb-restricted-ingress.yaml`; evidence files `01-mongodb-networkpolicy-enforced.png`, `02-authorized-mongodb-access.png`, `03-mongodb-replication-healthy.png` |
+| MongoDB NetworkPolicy | `mongodb-restricted-ingress` in `flashtans-db` restricts TCP/27017 ingress to: (a) MongoDB-labeled peers for replica-set operation; (b) application-labeled pods in namespace `flashtans`; (c) MongoDB backup-labeled pods in `flashtans-db`; and (d) MongoDB exporter-labeled pods in `flashtans-db`. This uses Calico's enforcement of Kubernetes NetworkPolicy. | Policy manifest: `infrastructure/kubernetes/networkpolicy/mongodb-restricted-ingress.yaml`; evidence files `01-mongodb-networkpolicy-enforced.png`, `02-authorized-mongodb-access.png`, `03-mongodb-replication-healthy.png` |
 | OpenStack security groups | Kubernetes/internal service ports are scoped to the necessary internal networks and/or DevStack host. SSH access through the floating-IP path was narrowed to the DevStack-side source (`172.24.4.1/32`); database port 27017 is not exposed by a public ingress rule. Ingress NodePorts are restricted to the DevStack host path. | `05-openstack-security-group-rules.png`, `06-openstack-ssh-restricted.png` |
 | Azure network security group | Internet-facing TCP/80 and TCP/443 stay accessible for the application, Grafana, and certificate validation; SSH TCP/22 is restricted to explicitly approved public `/32` addresses; other unsolicited inbound internet traffic is denied by the default rule. | `07-azure-nsg-inbound-rules.png` |
 | Horizon dashboard | The Apache `/dashboard` location uses `Require local`. Direct external requests were denied (HTTP 403); administrative access was demonstrated through SSH local port forwarding, where Horizon responded with a login redirect. | `08-horizon-access-restricted.png` |
 
 **Security validation outcome:** An unauthorized pod was blocked from the MongoDB listener while an authorized application-labeled pod was allowed. The MongoDB replica set retained one primary and two secondary members after policy enforcement. The externally served HTTPS application remained reachable. These checks support the security implementation without claiming that every possible attack path has been eliminated.
 
-**Limits and coordination:** The NetworkPolicy rule for `app.kubernetes.io/name=mongodb-backup` is present, but the backup CronJob's actual pod label and connectivity must still be checked after Keza deploys it. MongoDB pods currently mount a Kubernetes service-account token by default; disabling automatic token mounting is a proposed future hardening change requiring team coordination because changing the StatefulSet may restart database pods. Grafana authentication and anonymous-access controls are part of Keza's monitoring work and require her verification. Avoid applying additional potentially disruptive changes before the final demonstration.
+**Limits and coordination:** The backup and restore Job templates use `app.kubernetes.io/name=mongodb-backup` in `flashtans-db`, and successful recorded executions verify database access under the deployed policy. The exporter uses `app.kubernetes.io/name=mongodb-exporter`; the canonical NetworkPolicy permits that label, and subsequent recorded Prometheus/Grafana results confirm successful collection. This demonstrates authorized access, not exhaustive policy testing. MongoDB pods currently mount a Kubernetes service-account token by default; disabling automatic token mounting is a proposed future hardening change requiring team coordination because changing the StatefulSet may restart database pods. Grafana administrator authentication, a nondefault administrator password, disabled anonymous access and disabled sign-up were verified on 29 November (see Section 7). Avoid applying additional potentially disruptive changes before the final demonstration.
 
 ## 3. Total cost of ownership (TCO) comparison
 
@@ -68,6 +68,20 @@ A full labor comparison would require stated assumptions about engineering hours
 
 At the measured price points, the TA-recommended self-managed educational stack has a lower **known-component** monthly retail subtotal. It also concentrates the entire stack on one Azure host and places substantial operational responsibility on Group 3. The AKS-plus-Atlas model adds management fees and managed database costs, while removing some cluster- and database-administration workload and offering different platform-level support/SLA capabilities. The proper conclusion is conditional: the best architecture depends on required uptime, application load, comparable storage/performance, risk tolerance, and the value of engineering time, not on the displayed subtotal alone.
 
+## 3.5 Illustrative TCO including DNS, certificates and labor (29 November follow-up)
+
+The rubric requires these additional components. To make the comparison explicit without treating unmeasured prices or hours as facts, use the following scenario for both architectures. Let’s Encrypt charges no certificate issuance fee ([official FAQ](https://letsencrypt.org/docs/faq/)); certificate renewal and troubleshooting still consume staff time. Assume both use the same DNS/domain allocation of USD 2 per month (illustrative, not a quote or actual bill). Model engineering time at USD 30 per hour, with 8 hours/month for self-managed platform operations versus 3 hours/month for managed services. These hours and rate are deliberately hypothetical, not time records or local salary estimates; application work common to both is excluded.
+
+| Monthly cost | Self-managed | Managed |
+|---|---:|---:|
+| Previously priced components | $420.80 | $576.70 |
+| Let's Encrypt certificate issuance | $0.00 | $0.00 |
+| DNS/domain allocation (assumption) | $2.00 | $2.00 |
+| Platform staff time (assumption) | $240.00 | $90.00 |
+| **Illustrative subtotal including labor** | **$662.80** | **$668.70** |
+
+In this scenario, the self-managed subtotal is $5.90 lower. With the same DNS and certificate assumptions and before other unpriced items, the break-even labor saving is $155.90 / $30 = approximately 5.20 hours per month. A six-hour saving would instead favor managed services by $24.10/month. Snapshot, additional backup/storage, egress, load-balancer and monitoring charges remain conditional on usage and design and are not assumed to be zero. The numbers illustrate the decision sensitivity, not a measured all-in cost or equal-service-level comparison. The actual team does not have a verified DNS invoice or paid staff-time record.
+
 ## 4. Power Usage Effectiveness (PUE) and resource efficiency
 
 **Power Usage Effectiveness (PUE)** measures data-center facility efficiency:
@@ -84,19 +98,52 @@ From a resource-efficiency perspective, nesting Kubernetes inside OpenStack adds
 
 **PUE conclusion:** We can analyze the expected efficiency trade-offs and cite a provider-level reference, but we cannot establish that either of these particular deployments has a lower physical PUE. The team should distinguish **facility PUE** from **software/resource utilization** and avoid fabricated energy claims.
 
-## 5. Shared-team dependencies and report handoff
+## 5. Verified shared results, measured availability and report handoff
 
-These are **not blockers to the independent security/TCO/PUE write-up**, but they remain necessary for complete Phase 5 and the final report:
+### 5.1 Backup and restore integration
 
-1. **Keza — backup integration:** Confirm that the MongoDB CronJob's created pods have `app.kubernetes.io/name=mongodb-backup` in namespace `flashtans-db`; perform a coordinated backup run and confirm successful access under the existing NetworkPolicy. Obtain evidence from the backup and restore drill.
-2. **Keza — SLA measurements:** Provide Blackbox Exporter observations for `https://app.team3.group9.xyz`, including exact start/end times, probe interval, successful/total probes or the PromQL calculation, downtime windows, and Grafana evidence. The group must compute *observed* availability rather than infer it from an AKS/Azure contractual SLA.
-3. **Team — final report:** Integrate the security, TCO, PUE, and measured SLA material into the required consolidated PDF; cite supporting evidence and describe each member's technical contributions. The single Azure host failure domain should be mentioned in the architecture and SLA discussion.
+Keza's daily backup CronJob runs at 02:00 UTC, with a 5 GiB persistent local PVC, retention of seven archives and SHA-256 sidecars. Scheduled backup evidence on 29 and 30 November and a manual backup on 30 November confirm access using the authorized MongoDB backup pod label. The corrected manual backup generated an accompanying verification manifest.
 
-A useful shared SLA calculation after receiving monitoring data is:
+The 30 November corrected drill restored the application collections into the reserved scratch database `restore_drill`: 11 products, 0 customers, 0 orders; all three Team 3 products' names, prices and stock quantities matched the manifest; archive checksum passed and the restore tool reported zero failed documents. The normal Job was Complete; a deliberate expected-count mismatch (12 expected vs 11 restored) correctly failed verification and the Kubernetes Job was Failed. Both tests logged scratch collection cleanup. The restore command took 1 second for the small test dataset; the normal Job wall duration was 6 seconds. These are not general recovery-time objectives or proof of full production recovery. The manifest is read immediately after the dump, not an atomic snapshot under concurrent writes. Local backup storage is not off-site disaster recovery; no full production restore or concurrent-write consistency test was conducted.
 
-`Observed availability (%) = 100 × successful probes / total valid scheduled probes`.
+Evidence: [scheduled backup log](../../evidence/milestone3/monitoring-backup/backup-scheduled.txt), [corrected test record and original log excerpts in PR #24](https://github.com/saul888/Group3-Cloud-Migration-2026/blob/523bf13cf30fddfec1a0b7e23ffacbf14e9027fd/kubernetes/evidence/milestone3/restore-verification-20261130.md). PRs #22 and #24 are merged into `main`; the corrected monitoring, backup and restore manifests and logs are now in the repository's integrated history.
 
-This should be accompanied by the observation window and sampling limitations; it is not interchangeable with a cloud provider's contractual service-level commitment.
+### 5.2 MongoDB monitoring and alert verification
+
+The MongoDB exporter was deployed with Keza's existing Secret and John's exporter NetworkPolicy allowance. Recorded Prometheus queries returned `mongodb_up = 1`, approximately 0.07166 query operations/s and the Grafana dashboard showed approximately 29 current connections and operation rates by type. These measurements describe database-wide activity at the recorded checks, not customer-only traffic or a sustained rate. Initial URI parsing errors preceded successful scrapes; do not claim error-free startup. Blackbox probes monitor HTTPS response and certificate expiry; the recorded certificate remaining lifetime was 83.6306 days at the earlier capture. Historical firing of `FlashTansAppUnreachable` was verified, not external notification delivery.
+
+Evidence: [monitoring evidence index](../../evidence/milestone3/monitoring-backup/README.md), [MongoDB operation/connection panels](../../evidence/milestone3/monitoring-backup/grafana-mongodb-operations-connections.png), [alert firing query](../../evidence/milestone3/monitoring-backup/alert-firing-proof.json), [canonical exporter](../../kubernetes/monitoring/milestone3/mongodb-exporter.yaml).
+
+### 5.3 Measured application availability (SLA discussion)
+
+The recorded Prometheus queries used a 24-hour lookback ending 29 November 2026 at approximately 14:01:57 UTC (16:01:57 Rwanda time), with the Blackbox target `https://app.team3.group9.xyz` configured for 30-second probes. The nominal lookback began 28 November at approximately 14:01:57 UTC; this is the query window, not a verified start time for monitoring coverage.
+
+| Recorded measure | Result |
+|---|---:|
+| Available samples in returned exporter series | 1,823 |
+| Successful samples | 1,815 |
+| Failed samples | 8 |
+| Observed sample availability | **99.5612%** |
+
+`Observed sample availability (%) = 100 × successful samples / total available samples = 100 × 1815 / 1823 = 99.5612%`.
+
+Source: [original count, sum and average Prometheus query results](../../evidence/milestone3/monitoring-backup/sla-measurements.txt). The three queries were recorded within milliseconds of one another. Actual first/last unique sample timestamps and complete time-grid coverage have not been established. The result describes the available samples from a single returned exporter series, not a verified complete 24-hour uptime interval, a continuous downtime duration, or a contractual SLA. Missing scrapes and monitoring restarts are not counted as success. The eight failed samples do not independently establish exact outage duration or cause. The earlier 99.5551% snapshot is historical; the bounded self-healing test's 120/120 HTTP successes are a separate experiment, not a substitute for this availability measure.
+
+### 5.4 Self-managed versus managed service responsibilities
+
+| Responsibility | Actual self-managed OpenStack/Kubernetes/MongoDB | Hypothetical AKS + Atlas |
+|---|---|---|
+| Underlying hosting | Azure supplies the VM infrastructure; Group 3 operates nested OpenStack | Cloud providers supply underlying platform infrastructure under their service terms |
+| Kubernetes | Group 3 installs, operates, upgrades and recovers the control plane and nodes | AKS manages the Kubernetes control plane; customer retains workload, node-pool configuration, access and network responsibilities |
+| Database | Group 3 operates replica set, authentication, patching, backups and restore | Atlas manages specified database platform operations and backup capabilities; customer retains data, access policy, recovery configuration and application integration responsibilities |
+| Application availability | Group 3 operates ingress, application, monitoring and incident recovery | Customer still owns application availability, ingress configuration, observability and incident response |
+| SLA scope | Recorded sample availability above; all nested VMs share one Azure host failure domain | Provider commitments apply to particular managed services and configurations, not automatically to end-to-end application availability |
+
+No managed deployment was tested. The application observation cannot be equated with an Azure, AKS or Atlas contractual guarantee. The priced-component comparison and PUE limitations in Sections 3–4 remain unchanged.
+
+### 5.5 Report handoff
+
+Use the [final recorded results](final-recorded-results.md), original linked evidence, and approved final PR revisions when producing the consolidated report. The known security, monitoring, backup and SLA evidence has been integrated in this document. Remaining independent reviews and merges, the combined clean-install validation limitation, and final rubric checks must be handled separately; this update does not claim the entire project is complete.
 
 ## 6. Sources and evidence
 
@@ -113,3 +160,7 @@ This should be accompanied by the observation window and sampling limitations; i
 - The Green Grid, *Water Usage Effectiveness (WUE): A Green Grid Data Center Sustainability Metric* (facility vs. IT-energy definitions also describe PUE): https://www.thegreengrid.org/system/files/store/WUE_v1.pdf
 
 **Repository evidence:** `evidence/milestone3/security/01-...png` through `08-horizon-access-restricted.png`, plus `infrastructure/kubernetes/networkpolicy/mongodb-restricted-ingress.yaml`, committed on branch `feature/openstack-iac`.
+
+## 7. Follow-up verification (29 November 2026)
+
+Denzel's live Grafana verification authenticated the administrator through the configured Kubernetes Secret, confirmed the password is not the default, and verified anonymous access and sign-up are disabled. See `evidence/milestone3/cluster-hardening/grafana-security-verification.txt`. This does not prove that the entire Git history contains no secrets. The monitoring, backup and SLA evidence is integrated in Section 5. Original ownership of the security/TCO/PUE analysis remains John; the illustrative TCO extension, Grafana verification and 30 November evidence integration are follow-up group contributions by Denzel. Keza retains attribution for the monitoring and backup/restore implementation and experiments.

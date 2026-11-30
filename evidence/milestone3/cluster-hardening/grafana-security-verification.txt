@@ -1,0 +1,11 @@
+Grafana security verification — 2026-11-29
+Source: terminal output from Denzel's read-only verification on john.
+The script read the configured Kubernetes Secret references in memory and authenticated against the public Grafana HTTPS /api/user endpoint. No credential values were printed or recorded.
+
+GF_AUTH_ANONYMOUS_ENABLED: false
+GF_USERS_ALLOW_SIGN_UP: false
+Authentication: PASSED
+Administrator: True
+Nondefault admin password: True
+
+This verifies the configured credential works and differs from the default admin password, and that the Deployment disables anonymous access and sign-up. It does not establish that no credentials exist in Git history.

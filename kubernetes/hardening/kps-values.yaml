@@ -1,0 +1,28 @@
+# Overlay for existing kube-prometheus-stack 94.2.0 settings.
+prometheusOperator:
+  resources:
+    limits:
+      cpu: 500m
+  prometheusConfigReloader:
+    enableProbe: true
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+      limits: { cpu: 100m, memory: 96Mi }
+prometheus:
+  prometheusSpec:
+    resources:
+      limits:
+        cpu: "1"
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      limits:
+        cpu: 250m
+kube-state-metrics:
+  resources:
+    limits:
+      cpu: 250m
+prometheus-node-exporter:
+  resources:
+    limits:
+      cpu: 250m

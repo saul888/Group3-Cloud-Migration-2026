@@ -1,0 +1,27 @@
+Group 3 — application self-healing verification, 29 November 2026
+Source: Denzel's terminal output on john; transcribed summary, not raw request log.
+Initial attempt stopped before deletion because the script assumed an incorrect pod label. The script was corrected to read the Deployment selector: app.kubernetes.io/name=flashtans-app.
+
+Test started: 2026-11-29 15:46:04 UTC
+Namespace: flashtans
+Deployment: flashtans-app
+HTTPS target: https://app.team3.group9.xyz/api/products
+Before: flashtans-app-764f5dc64f-gpr2k (denzel), flashtans-app-764f5dc64f-hnk2p (keza), both 1/1 Running, zero restarts.
+Deletion initiated: 2026-11-29 15:46:15 UTC
+kubectl -n flashtans delete pod flashtans-app-764f5dc64f-gpr2k --wait=false
+Replacement pod: flashtans-app-764f5dc64f-66cms (denzel), initially Pending.
+Deployment rollout successfully completed. Original pod confirmed removed.
+After: replacement 1/1 Running, surviving hnk2p 1/1 Running, both zero restarts. Deployment 2/2 Ready, 2 up-to-date, 2 available.
+
+HTTP availability results:
+Total requests: 120
+Successful requests: 120
+Failed requests: 0
+Observed availability: 100.00%
+Products: 11
+Team 3 products: 3
+All three nodes Ready. Calico, ippools, tiers: Available=True, Progressing=False, Degraded=False.
+Test ended: 2026-11-29 15:48:13 UTC.
+
+Method: repeated curl HTTPS requests approximately one second apart, timeout five seconds, counted HTTP 200 as success. Started before deletion and continued after recovery. No failures observed in sampled requests. This is a controlled graceful pod deletion test, not a forced node failure, and does not establish uninterrupted service between samples. Exact recovery time was not measured. Live demonstration remains required at final presentation.
+Raw test files on john: /home/ubuntu/self-healing-evidence/self-healing-report.txt and http-availability.txt; corrected test script at /home/ubuntu/self-healing-test.sh. Raw per-request log has not been independently inspected or uploaded in this commit.
