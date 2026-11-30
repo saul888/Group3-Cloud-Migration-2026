@@ -43,4 +43,4 @@ Scout reports 31 copyleft-licensed packages (up from 20) and two missing supply-
 
 ## Scope
 
-This evidence covers application-image security and deployment identity only. Secure Metrics Server and preliminary HPA tests were subsequently verified; see ../preliminary-autoscaling/README.md. Simultaneous Grafana evidence and teammate review remain pending.
+This evidence covers application-image security and deployment identity only. Secure Metrics Server and preliminary HPA tests were subsequently verified; see ../preliminary-autoscaling/README.md. Simultaneous Grafana evidence was subsequently collected on 29 November; see [final coordinated test](../final-autoscaling/README.md). Teammate approval of PR #21 remains pending.

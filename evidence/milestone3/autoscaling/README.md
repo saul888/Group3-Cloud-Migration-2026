@@ -1,7 +1,7 @@
 # Milestone 3 — application security and autoscaling
 
 Owner: Denzel Ogero Mboya (dmboya).
-Status as of 29 November 2026: application security, Metrics Server, HPA and coordinated HTTPS/Grafana testing verified. Individual evidence is ready for teammate review; shared report and merge are pending.
+Status as of 30 November 2026: application security, Metrics Server, HPA, coordinated HTTPS/Grafana testing and pod self-healing verified on 29 November. Individual evidence is ready for teammate review; shared report and merge are pending.
 
 ## Verified implementation
 
@@ -25,7 +25,15 @@ The [final test evidence](final-autoscaling/README.md) supersedes the preliminar
 - [Grafana scale-up](final-autoscaling/grafana-scale-up.png) and [complete cycle](final-autoscaling/grafana-complete-cycle.png)
 - [Recovery conditions/events](final-autoscaling/hpa-final-recovery.txt) and [HTTPS recovery](final-autoscaling/https-final-recovery.txt)
 
-The test does not establish long-term SLA availability or independent database correctness. The database exporter/DB-query panel is outside this contributor's autoscaling scope; its status needs separate verification.
+The test does not establish long-term SLA availability or independent database correctness. The database exporter/DB-query panel was verified separately later on 29 November and is documented in [PR #22](https://github.com/saul888/Group3-Cloud-Migration-2026/pull/22). Do not use the earlier dashboard's MongoDB DOWN indication as the final status.
+
+## Pod self-healing — 29 November 2026
+
+The separate test deleted one application pod while another remained running. Kubernetes automatically created a replacement, restored 2/2 ready replicas, and 120/120 HTTP probes succeeded. The product endpoint retained 11 products, including three Team 3 items; all three nodes remained Ready and Calico healthy at the final check. This is 100% observed availability during that bounded test, not the longer Blackbox availability ratio (99.5612% of available samples in PR #22).
+
+Evidence: [report](../self-healing/self-healing-report.txt), [HTTP probe log](../self-healing/http-availability.txt), [test script](../self-healing/self-healing-test.sh). Original files were committed in `22af62d`.
+
+Use the final coordinated autoscaling results above rather than the preliminary benchmark for the report. See [PR #22's consolidated results](https://github.com/saul888/Group3-Cloud-Migration-2026/blob/feature/milestone3-monitoring-backup-verification/docs/milestone3/final-recorded-results.md).
 
 ## Completion checklist
 
@@ -36,7 +44,8 @@ The test does not establish long-term SLA availability or independent database c
 - [x] Prometheus/Grafana application CPU, memory and pod-count panels verified during coordinated testing
 - [x] Coordinated HTTPS retest with timestamped HPA log, live CPU spike/replica screenshot and matching Grafana evidence
 - [x] Final recovery and original evidence uploaded (commit `4f2eef3`)
-- [ ] Finalize report/runbook contribution, open or update PR and obtain genuine teammate review before merge
+- [x] Pod self-healing evidence and 120-request log uploaded
+- [ ] Finalize shared report/runbook and obtain genuine teammate approval of PR #21 before merge
 
 The initial Grafana data-source blocker was resolved before the final test. No additional load testing is required to demonstrate this recorded autoscaling cycle. Coordinate infrastructure uptime with the team, particularly during SLA monitoring.
 
