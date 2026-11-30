@@ -1,0 +1,71 @@
+# Group 3 - Milestone 3 - nightly MongoDB backup (mongodump of the whole replica set)
+# Owner: Uwimbabazi Keza
+# - Runs every day at 02:00 UTC; can also be started by hand:
+#     kubectl -n flashtans-db create job --from=cronjob/mongodb-backup backup-manual-$(date +%s)
+# - Reads from a SECONDARY so the PRIMARY (serving the shop) is not slowed down.
+# - --oplog: a consistent point-in-time copy even while the app keeps writing.
+# - Keeps the newest 7 archives.
+# Pod label app.kubernetes.io/name=mongodb-backup is what John's NetworkPolicy allows to reach port 27017.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mongodb-backup
+  namespace: flashtans-db
+  labels:
+    app.kubernetes.io/name: mongodb-backup
+spec:
+  schedule: "0 2 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid          # never two backups at once
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: mongodb-backup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            fsGroup: 999
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: mongodump
+              image: mongo:8.0.38      # only the client tools run here (no AVX needed); server stays 4.4.30
+              env:
+                - name: MONGO_BACKUP_URI
+                  valueFrom: { secretKeyRef: { name: mongodb-backup-uri, key: MONGO_BACKUP_URI } }
+              command: ["/bin/bash", "-c"]
+              args:
+                - |
+                  set -euo pipefail
+                  ts=$(date -u +%Y%m%dT%H%M%SZ)
+                  out="/backups/rs0-${ts}.archive.gz"
+                  echo "[backup] start ${ts}"
+                  mongodump --uri="$MONGO_BACKUP_URI" --readPreference=secondaryPreferred \
+                            --oplog --gzip --archive="${out}.partial"
+                  mv "${out}.partial" "${out}"          # only complete archives get the final name
+                  sha256sum "${out}" > "${out}.sha256"
+                  echo "[backup] wrote $(du -h "${out}" | cut -f1) to ${out}"
+                  # retention: keep the newest 7 archives
+                  ls -1t /backups/rs0-*.archive.gz | tail -n +8 | while read -r old; do
+                    rm -f "$old" "$old.sha256"; echo "[backup] removed old ${old}"; done
+                  echo "[backup] archives now on disk:"; ls -lh /backups/
+              resources:
+                requests: { cpu: 50m, memory: 64Mi }
+                limits: { cpu: 500m, memory: 512Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities: { drop: ["ALL"] }
+              volumeMounts:
+                - { name: backups, mountPath: /backups }
+          volumes:
+            - name: backups
+              persistentVolumeClaim: { claimName: mongodb-backups }

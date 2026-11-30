@@ -1,0 +1,16 @@
+# Group 3 - Milestone 3 - disk that holds the MongoDB backup archives.
+# Separate from the database volumes, so a damaged database volume does not
+# take the backups with it. (Production would copy them off the cluster too.)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongodb-backups
+  namespace: flashtans-db
+  labels:
+    app.kubernetes.io/name: mongodb-backup
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path-retain
+  resources:
+    requests:
+      storage: 5Gi

@@ -1,0 +1,48 @@
+# Group 3 - Milestone 3 - tell Grafana where Prometheus is and where to load
+# dashboards from. Grafana reads these files at start-up ("provisioning"), so
+# the setup is reproducible from Git instead of clicked together by hand.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: grafana
+data:
+  datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://kps-prometheus.monitoring.svc:9090
+        isDefault: true
+        editable: false
+      - name: Alertmanager
+        uid: alertmanager
+        type: alertmanager
+        access: proxy
+        url: http://kps-alertmanager.monitoring.svc:9093
+        jsonData:
+          implementation: prometheus
+        editable: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-provider
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: grafana
+data:
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+      - name: group3
+        folder: Group 3
+        type: file
+        disableDeletion: true
+        allowUiUpdates: false
+        options:
+          path: /etc/grafana/dashboards

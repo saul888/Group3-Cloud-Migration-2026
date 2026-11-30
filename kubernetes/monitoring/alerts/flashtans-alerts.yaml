@@ -1,0 +1,36 @@
+# Group 3 - Milestone 3 - alert rules (loaded by Prometheus; visible in
+# Prometheus "Alerts", Alertmanager and the Grafana dashboard).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: flashtans-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: flashtans
+spec:
+  groups:
+    - name: flashtans-availability
+      rules:
+        # PDF example: "application unreachable for 2 minutes"
+        - alert: FlashTansAppUnreachable
+          expr: probe_success{target="flashtans-app"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Flash Tans app is unreachable"
+            description: "https://app.team3.group9.xyz has failed every Blackbox probe for 2 minutes."
+        - alert: FlashTansCertExpiringSoon
+          expr: (probe_ssl_earliest_cert_expiry{target="flashtans-app"} - time()) / 86400 < 14
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "TLS certificate for app.team3.group9.xyz expires in under 14 days"
+        - alert: MongoDBUnreachable
+          expr: absent(mongodb_up) or min(mongodb_up) == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "MongoDB is not reachable by the exporter (or the exporter is down)"

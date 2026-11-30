@@ -1,4 +1,4 @@
-# Group 3 - Phase 4 - Grafana served at https://monitor.team3.group9.xyz (Ingress/TLS: John)
+# Group 3 - Phase 4/5 - Grafana served at https://monitor.team3.group9.xyz (Ingress/TLS: John)
 # Phase 5 hardening already applied: admin password from a Secret, no anonymous
 # access, no self sign-up. Secret "grafana-admin" is created by
 # kubernetes/scripts/create-grafana-secret.sh (never committed).
@@ -67,7 +67,17 @@ spec:
             timeoutSeconds: 5
           volumeMounts:
             - { name: data, mountPath: /var/lib/grafana }
+            # Milestone 3: Prometheus data source + Flash Tans dashboard from Git
+            - { name: datasources, mountPath: /etc/grafana/provisioning/datasources, readOnly: true }
+            - { name: dashboard-provider, mountPath: /etc/grafana/provisioning/dashboards, readOnly: true }
+            - { name: dashboards, mountPath: /etc/grafana/dashboards, readOnly: true }
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: grafana-data
+        - name: datasources
+          configMap: { name: grafana-datasources }
+        - name: dashboard-provider
+          configMap: { name: grafana-dashboard-provider }
+        - name: dashboards
+          configMap: { name: grafana-dashboard-flashtans }
