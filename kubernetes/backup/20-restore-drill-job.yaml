@@ -1,80 +1,118 @@
-# Group 3 - Milestone 3 - RESTORE DRILL (safe: never touches the live database)
-# Restores the newest backup into a scratch database "restore_drill", compares
-# its counts with the live "flash_tans_db", prints the time it took (RTO), then
-# deletes the scratch copy.
-#   kubectl -n flashtans-db delete job mongodb-restore-drill --ignore-not-found
-#   kubectl apply -f kubernetes/backup/20-restore-drill-job.yaml
-#   kubectl -n flashtans-db logs -f job/mongodb-restore-drill
-apiVersion: batch/v1
-kind: Job
+# Owner: Uwimbabazi Keza. Tested 2026-11-30. Reserved scratch database only; run sequentially; normal mode false.
+apiVersion: "batch/v1"
+kind: "Job"
 metadata:
-  name: mongodb-restore-drill
-  namespace: flashtans-db
   labels:
-    app.kubernetes.io/name: mongodb-backup     # same label -> same NetworkPolicy permission as the backup
-    group3/role: restore-drill
+    app.kubernetes.io/name: "mongodb-backup"
+    group3/role: "restore-drill"
+  name: "mongodb-restore-drill"
+  namespace: "flashtans-db"
 spec:
-  backoffLimit: 0
   activeDeadlineSeconds: 900
-  ttlSecondsAfterFinished: 86400
+  backoffLimit: 0
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: mongodb-backup
-        group3/role: restore-drill
+        app.kubernetes.io/name: "mongodb-backup"
+        group3/role: "restore-drill"
     spec:
-      restartPolicy: Never
       automountServiceAccountToken: false
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 999
-        runAsGroup: 999
-        fsGroup: 999
-        seccompProfile: { type: RuntimeDefault }
       containers:
-        - name: restore
-          image: mongo:8.0.38
-          env:
-            - name: MONGO_BACKUP_URI
-              valueFrom: { secretKeyRef: { name: mongodb-backup-uri, key: MONGO_BACKUP_URI } }
-            - { name: HOME, value: /tmp }
-          command: ["/bin/bash", "-c"]
+        -
           args:
             - |
               set -euo pipefail
               latest=$(ls -1t /backups/rs0-*.archive.gz | head -n 1)
+              manifest="${latest}.manifest.json"
               echo "[drill] newest backup: ${latest}"
+              [ -s "${manifest}" ] || { echo "[drill] RESULT: FAILED - no manifest for this backup"; exit 1; }
+              echo "[drill] backup-time manifest: $(cat "${manifest}")"
               sha256sum -c "${latest}.sha256"
               start=$(date +%s)
               mongorestore --uri="$MONGO_BACKUP_URI" --gzip --archive="${latest}" \
                 --nsInclude='flash_tans_db.*' --nsFrom='flash_tans_db.*' --nsTo='restore_drill.*' --drop
               end=$(date +%s)
-              echo "[drill] restore took $((end - start)) s (recovery time for this data size)"
-              mongosh "$MONGO_BACKUP_URI" --quiet --norc --eval '
-                const live = db.getSiblingDB("flash_tans_db"), copy = db.getSiblingDB("restore_drill");
+              echo "[drill] restore took $((end - start)) s"
+              MANIFEST="${manifest}" mongosh "$MONGO_BACKUP_URI" --quiet --norc --eval '
+                const expected = JSON.parse(require("fs").readFileSync(process.env.MANIFEST, "utf8"));
+                if (process.env.DRILL_FORCE_MISMATCH === "true") {
+                  expected.products += 1;
+                  print("[drill] TEST MODE: expected product count deliberately increased by 1");
+                }
+                const copy = db.getSiblingDB("restore_drill");
                 let ok = true;
                 for (const c of ["products", "customers", "orders"]) {
-                  const a = live.getCollection(c).countDocuments({}), b = copy.getCollection(c).countDocuments({});
-                  print(`[drill] ${c.padEnd(10)} live=${a}  restored=${b}  ${a === b ? "MATCH" : "DIFFERENT"}`);
-                  if (a !== b) ok = false;
+                  const got = copy.getCollection(c).countDocuments({});
+                  const pass = got === expected[c];
+                  print(`[drill] ${c.padEnd(10)} backup=${expected[c]}  restored=${got}  ${pass ? "MATCH" : "MISMATCH"}`);
+                  if (!pass) ok = false;
                 }
-                const t = copy.products.find({ name: /Team 3/ }, { _id: 0, name: 1, price: 1, stock: 1 }).toArray();
-                print(`[drill] Team 3 items in restored copy: ${t.length}`);
-                t.forEach(p => print("        " + JSON.stringify(p)));
+                const got3 = copy.products.find({ name: /^Team 3 / }, { _id: 0, name: 1, price: 1, stock: 1 })
+                                 .sort({ name: 1 }).toArray();
+                if (expected.team3.length !== 3) { print("[drill] backup does not contain exactly 3 Team 3 items"); ok = false; }
+                for (const e of expected.team3) {
+                  const r = got3.find(x => x.name === e.name);
+                  const pass = !!r && r.price === e.price && r.stock === e.stock;
+                  print(`[drill] ${e.name.padEnd(32)} price ${e.price}/${r ? r.price : "-"}  stock ${e.stock}/${r ? r.stock : "-"}  ${pass ? "MATCH" : "MISMATCH"}`);
+                  if (!pass) ok = false;
+                }
                 copy.getCollectionNames().forEach(c => copy.getCollection(c).drop());
                 print("[drill] scratch database restore_drill removed");
-                print(ok ? "[drill] RESULT: RESTORE VERIFIED" : "[drill] RESULT: COUNTS DIFFER (writes may have happened after the backup)");'
+                if (ok) { print("[drill] RESULT: RESTORE VERIFIED"); }
+                else { print("[drill] RESULT: VERIFICATION FAILED"); quit(1); }'
+          command:
+            - "/bin/bash"
+            - "-c"
+          env:
+            -
+              name: "MONGO_BACKUP_URI"
+              valueFrom:
+                secretKeyRef:
+                  key: "MONGO_BACKUP_URI"
+                  name: "mongodb-backup-uri"
+            -
+              name: "HOME"
+              value: "/tmp"
+            -
+              name: "DRILL_FORCE_MISMATCH"
+              value: "false"
+          image: "mongo:8.0.38"
+          name: "restore"
           resources:
-            requests: { cpu: 50m, memory: 128Mi }
-            limits: { cpu: 500m, memory: 512Mi }
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
           securityContext:
             allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
+            capabilities:
+              drop:
+                - "ALL"
           volumeMounts:
-            - { name: backups, mountPath: /backups, readOnly: true }
-            - { name: tmp, mountPath: /tmp }
+            -
+              mountPath: "/backups"
+              name: "backups"
+              readOnly: true
+            -
+              mountPath: "/tmp"
+              name: "tmp"
+      restartPolicy: "Never"
+      securityContext:
+        fsGroup: 999
+        runAsGroup: 999
+        runAsNonRoot: true
+        runAsUser: 999
+        seccompProfile:
+          type: "RuntimeDefault"
       volumes:
-        - name: backups
-          persistentVolumeClaim: { claimName: mongodb-backups }
-        - name: tmp
-          emptyDir: { sizeLimit: 64Mi }
+        -
+          name: "backups"
+          persistentVolumeClaim:
+            claimName: "mongodb-backups"
+        -
+          emptyDir:
+            sizeLimit: "64Mi"
+          name: "tmp"
+  ttlSecondsAfterFinished: 86400
