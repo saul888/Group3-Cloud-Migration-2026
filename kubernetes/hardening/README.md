@@ -57,3 +57,20 @@ done
 The final audit counted regular container templates in Deployments, StatefulSets and DaemonSets, not pod instances, static control-plane pods, ordinary init containers or finite Jobs. All 27 audited templates had CPU and memory requests and limits; 22/27 had both readiness and liveness configured after the follow-up audit. Readiness 22/27, liveness 23/27. Five remaining exceptions: cert-manager-controller (readiness only), cert-manager-cainjector, tigera-operator, calico-csi and csi-node-driver-registrar (both). Initial cross-node kube-proxy endpoint requests timed out; local checks through pod port-forward subsequently returned HTTP 200 for /healthz and /livez on all three nodes. Both probes were applied, rollout succeeded, and the app remained ready at verification. Cert-manager controller /livez returned 200 but /readyz returned 404. No unsupported or misleading probes were added to the remaining five components. This is not a claim of complete literal rubric compliance. Resource limits are based on observed usage, not peak-load testing. Static pods and finite jobs were outside this audit scope. See evidence summary.
 
 The full group should review these changes and clarify the rubric's expectations for vendor/system component probes with the course staff. Do not restart the cluster merely to reproduce evidence.
+
+### December 6 follow-up — cert-manager controller
+
+After the existing controller's HTTP `/livez` endpoint returned `ok`, Denzel applied the strategic merge patch below and verified successful rollout, all three certificates Ready, all three nodes Ready and application readiness. This is a basic process-health readiness gate using the existing liveness handler, not a dedicated reconciliation-readiness endpoint. The historical November 29 audit above is preserved; the follow-up reported 23/27 regular workload templates fully configured, with four exceptions remaining.
+
+After installing or upgrading the pinned cert-manager chart, verify the controller health endpoint on the installed version before applying this patch. Helm upgrades may remove the patch; revalidate before reapplying.
+
+```bash
+kubectl -n cert-manager patch deployment cert-manager --type=strategic --patch-file kubernetes/hardening/cert-manager-controller-readiness.json --dry-run=server -o name
+kubectl -n cert-manager patch deployment cert-manager --type=strategic --patch-file kubernetes/hardening/cert-manager-controller-readiness.json
+kubectl -n cert-manager rollout status deployment/cert-manager --timeout=180s
+kubectl get certificates -A
+kubectl get nodes
+curl -fsS https://app.team3.group9.xyz/ready
+```
+
+Rollback this specific change if it fails: `kubectl -n cert-manager patch deployment cert-manager --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"cert-manager-controller","readinessProbe":null}]}}}}'` (only when no other readiness probe was installed). Verify rollout after rollback. [Recorded results](../../evidence/final-verification/2026-12-06/controller-probe-followup.txt).

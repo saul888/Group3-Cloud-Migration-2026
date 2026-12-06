@@ -30,3 +30,5 @@ No grade prediction or claim of full compliance. This audit has not changed the 
 ## December 6 live verification addendum
 
 The existing cluster recovered after the Azure restart. See [December 6 evidence](../evidence/final-verification/2026-12-06/README.md) for the current cluster, database, monitoring, backup and independent Windows HTTPS/API checks. All three Team 3 products remain present. Resource coverage is still 27/27; both probes 22/27. All three original storefront screenshots are now uploaded and their Git blob hashes match the supplied files. Historical sample availability remains distinct from the 10/10 samples after restart. No fresh rebuild or full production restore is claimed.
+
+December 6 follow-up: the cert-manager controller readiness patch passed the rollout and health checks; the [follow-up log](../evidence/final-verification/2026-12-06/controller-probe-followup.txt) records 23/27 fully configured regular workload templates (supersedes 22/27 for the current deployment). Four exceptions remain. The patch uses the existing liveness handler as a limited process-health readiness gate.
