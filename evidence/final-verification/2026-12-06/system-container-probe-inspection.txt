@@ -1,0 +1,790 @@
+Source: Denzel's uploaded PowerShell transcript; selected read-only workload inspection.
+
+===== CERT-MANAGER =====
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "metadata": {
+                "annotations": {
+                    "deployment.kubernetes.io/revision": "2",
+                    "meta.helm.sh/release-name": "cert-manager",
+                    "meta.helm.sh/release-namespace": "cert-manager"
+                },
+                "creationTimestamp": "2026-11-21T13:27:14Z",
+                "generation": 2,
+                "labels": {
+                    "app": "cert-manager",
+                    "app.kubernetes.io/component": "controller",
+                    "app.kubernetes.io/instance": "cert-manager",
+                    "app.kubernetes.io/managed-by": "Helm",
+                    "app.kubernetes.io/name": "cert-manager",
+                    "app.kubernetes.io/version": "v1.21.3",
+                    "helm.sh/chart": "cert-manager-v1.21.3"
+                },
+                "name": "cert-manager",
+                "namespace": "cert-manager",
+                "resourceVersion": "778146",
+                "uid": "c6126ef7-df98-4438-9b14-d3d74b7835c0"
+            },
+            "spec": {
+                "progressDeadlineSeconds": 600,
+                "replicas": 1,
+                "revisionHistoryLimit": 10,
+                "selector": {
+                    "matchLabels": {
+                        "app.kubernetes.io/component": "controller",
+                        "app.kubernetes.io/instance": "cert-manager",
+                        "app.kubernetes.io/name": "cert-manager"
+                    }
+                },
+                "strategy": {
+                    "rollingUpdate": {
+                        "maxSurge": "25%",
+                        "maxUnavailable": "25%"
+                    },
+                    "type": "RollingUpdate"
+                },
+                "template": {
+                    "metadata": {
+                        "annotations": {
+                            "prometheus.io/path": "/metrics",
+                            "prometheus.io/port": "9402",
+                            "prometheus.io/scrape": "true"
+                        },
+                        "labels": {
+                            "app": "cert-manager",
+                            "app.kubernetes.io/component": "controller",
+                            "app.kubernetes.io/instance": "cert-manager",
+                            "app.kubernetes.io/managed-by": "Helm",
+                            "app.kubernetes.io/name": "cert-manager",
+                            "app.kubernetes.io/version": "v1.21.3",
+                            "helm.sh/chart": "cert-manager-v1.21.3"
+                        }
+                    },
+                    "spec": {
+                        "containers": [
+                            {
+                                "args": [
+                                    "--v=2",
+                                    "--cluster-resource-namespace=$(POD_NAMESPACE)",
+                                    "--leader-election-namespace=kube-system",
+                                    "--acme-http01-solver-image=quay.io/jetstack/cert-manager-acmesolver:v1.21.3",
+                                    "--max-concurrent-challenges=60"
+                                ],
+                                "env": [
+                                    {
+                                        "name": "POD_NAMESPACE",
+                                        "valueFrom": {
+                                            "fieldRef": {
+                                                "apiVersion": "v1",
+                                                "fieldPath": "metadata.namespace"
+                                            }
+                                        }
+                                    }
+                                ],
+                                "image": "quay.io/jetstack/cert-manager-controller:v1.21.3",
+                                "imagePullPolicy": "IfNotPresent",
+                                "livenessProbe": {
+                                    "failureThreshold": 8,
+                                    "httpGet": {
+                                        "path": "/livez",
+                                        "port": "http-healthz",
+                                        "scheme": "HTTP"
+                                    },
+                                    "initialDelaySeconds": 10,
+                                    "periodSeconds": 10,
+                                    "successThreshold": 1,
+                                    "timeoutSeconds": 15
+                                },
+                                "name": "cert-manager-controller",
+                                "ports": [
+                                    {
+                                        "containerPort": 9402,
+                                        "name": "http-metrics",
+                                        "protocol": "TCP"
+                                    },
+                                    {
+                                        "containerPort": 9403,
+                                        "name": "http-healthz",
+                                        "protocol": "TCP"
+                                    }
+                                ],
+                                "resources": {
+                                    "limits": {
+                                        "cpu": "500m",
+                                        "memory": "384Mi"
+                                    },
+                                    "requests": {
+                                        "cpu": "50m",
+                                        "memory": "128Mi"
+                                    }
+                                },
+                                "securityContext": {
+                                    "allowPrivilegeEscalation": false,
+                                    "capabilities": {
+                                        "drop": [
+                                            "ALL"
+                                        ]
+                                    },
+                                    "readOnlyRootFilesystem": true
+                                },
+                                "terminationMessagePath": "/dev/termination-log",
+                                "terminationMessagePolicy": "File"
+                            }
+                        ],
+                        "dnsPolicy": "ClusterFirst",
+                        "enableServiceLinks": false,
+                        "nodeSelector": {
+                            "kubernetes.io/os": "linux"
+                        },
+                        "restartPolicy": "Always",
+                        "schedulerName": "default-scheduler",
+                        "securityContext": {
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "serviceAccount": "cert-manager",
+                        "serviceAccountName": "cert-manager",
+                        "terminationGracePeriodSeconds": 30
+                    }
+                }
+            },
+            "status": {
+                "availableReplicas": 1,
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-11-21T13:27:14Z",
+                        "lastUpdateTime": "2026-11-29T14:51:05Z",
+                        "message": "ReplicaSet \"cert-manager-7599b4467\" has successfully progressed.",
+                        "reason": "NewReplicaSetAvailable",
+                        "status": "True",
+                        "type": "Progressing"
+                    },
+                    {
+                        "lastTransitionTime": "2026-12-06T11:22:58Z",
+                        "lastUpdateTime": "2026-12-06T11:22:58Z",
+                        "message": "Deployment has minimum availability.",
+                        "reason": "MinimumReplicasAvailable",
+                        "status": "True",
+                        "type": "Available"
+                    }
+                ],
+                "observedGeneration": 2,
+                "readyReplicas": 1,
+                "replicas": 1,
+                "terminatingReplicas": 0,
+                "updatedReplicas": 1
+            }
+        },
+        {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "metadata": {
+                "annotations": {
+                    "deployment.kubernetes.io/revision": "2",
+                    "meta.helm.sh/release-name": "cert-manager",
+                    "meta.helm.sh/release-namespace": "cert-manager"
+                },
+                "creationTimestamp": "2026-11-21T13:27:14Z",
+                "generation": 2,
+                "labels": {
+                    "app": "cainjector",
+                    "app.kubernetes.io/component": "cainjector",
+                    "app.kubernetes.io/instance": "cert-manager",
+                    "app.kubernetes.io/managed-by": "Helm",
+                    "app.kubernetes.io/name": "cainjector",
+                    "app.kubernetes.io/version": "v1.21.3",
+                    "helm.sh/chart": "cert-manager-v1.21.3"
+                },
+                "name": "cert-manager-cainjector",
+                "namespace": "cert-manager",
+                "resourceVersion": "778536",
+                "uid": "d78bcb9a-f91d-4a3f-a8ed-93a9327168cc"
+            },
+            "spec": {
+                "progressDeadlineSeconds": 600,
+                "replicas": 1,
+                "revisionHistoryLimit": 10,
+                "selector": {
+                    "matchLabels": {
+                        "app.kubernetes.io/component": "cainjector",
+                        "app.kubernetes.io/instance": "cert-manager",
+                        "app.kubernetes.io/name": "cainjector"
+                    }
+                },
+                "strategy": {
+                    "rollingUpdate": {
+                        "maxSurge": "25%",
+                        "maxUnavailable": "25%"
+                    },
+                    "type": "RollingUpdate"
+                },
+                "template": {
+                    "metadata": {
+                        "annotations": {
+                            "prometheus.io/path": "/metrics",
+                            "prometheus.io/port": "9402",
+                            "prometheus.io/scrape": "true"
+                        },
+                        "labels": {
+                            "app": "cainjector",
+                            "app.kubernetes.io/component": "cainjector",
+                            "app.kubernetes.io/instance": "cert-manager",
+                            "app.kubernetes.io/managed-by": "Helm",
+                            "app.kubernetes.io/name": "cainjector",
+                            "app.kubernetes.io/version": "v1.21.3",
+                            "helm.sh/chart": "cert-manager-v1.21.3"
+                        }
+                    },
+                    "spec": {
+                        "containers": [
+                            {
+                                "args": [
+                                    "--v=2",
+                                    "--leader-election-namespace=kube-system"
+                                ],
+                                "env": [
+                                    {
+                                        "name": "POD_NAMESPACE",
+                                        "valueFrom": {
+                                            "fieldRef": {
+                                                "apiVersion": "v1",
+                                                "fieldPath": "metadata.namespace"
+                                            }
+                                        }
+                                    }
+                                ],
+                                "image": "quay.io/jetstack/cert-manager-cainjector:v1.21.3",
+                                "imagePullPolicy": "IfNotPresent",
+                                "name": "cert-manager-cainjector",
+                                "ports": [
+                                    {
+                                        "containerPort": 9402,
+                                        "name": "http-metrics",
+                                        "protocol": "TCP"
+                                    }
+                                ],
+                                "resources": {
+                                    "limits": {
+                                        "cpu": "250m",
+                                        "memory": "256Mi"
+                                    },
+                                    "requests": {
+                                        "cpu": "25m",
+                                        "memory": "96Mi"
+                                    }
+                                },
+                                "securityContext": {
+                                    "allowPrivilegeEscalation": false,
+                                    "capabilities": {
+                                        "drop": [
+                                            "ALL"
+                                        ]
+                                    },
+                                    "readOnlyRootFilesystem": true
+                                },
+                                "terminationMessagePath": "/dev/termination-log",
+                                "terminationMessagePolicy": "File"
+                            }
+                        ],
+                        "dnsPolicy": "ClusterFirst",
+                        "enableServiceLinks": false,
+                        "nodeSelector": {
+                            "kubernetes.io/os": "linux"
+                        },
+                        "restartPolicy": "Always",
+                        "schedulerName": "default-scheduler",
+                        "securityContext": {
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "serviceAccount": "cert-manager-cainjector",
+                        "serviceAccountName": "cert-manager-cainjector",
+                        "terminationGracePeriodSeconds": 30
+                    }
+                }
+            },
+            "status": {
+                "availableReplicas": 1,
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-11-21T13:27:14Z",
+                        "lastUpdateTime": "2026-11-29T14:51:01Z",
+                        "message": "ReplicaSet \"cert-manager-cainjector-7fc4cdc8cb\" has successfully progressed.",
+                        "reason": "NewReplicaSetAvailable",
+                        "status": "True",
+                        "type": "Progressing"
+                    },
+                    {
+                        "lastTransitionTime": "2026-12-06T11:23:11Z",
+                        "lastUpdateTime": "2026-12-06T11:23:11Z",
+                        "message": "Deployment has minimum availability.",
+                        "reason": "MinimumReplicasAvailable",
+                        "status": "True",
+                        "type": "Available"
+                    }
+                ],
+                "observedGeneration": 2,
+                "readyReplicas": 1,
+                "replicas": 1,
+                "terminatingReplicas": 0,
+                "updatedReplicas": 1
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}
+===== TIGERA OPERATOR =====
+{
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+        "annotations": {
+            "deployment.kubernetes.io/revision": "2"
+        },
+        "creationTimestamp": "2026-11-16T16:40:32Z",
+        "generation": 2,
+        "labels": {
+            "k8s-app": "tigera-operator"
+        },
+        "name": "tigera-operator",
+        "namespace": "tigera-operator",
+        "resourceVersion": "658974",
+        "uid": "eb7bc352-1616-4204-a7a7-b9ed6fb8596b"
+    },
+    "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+            "matchLabels": {
+                "name": "tigera-operator"
+            }
+        },
+        "strategy": {
+            "rollingUpdate": {
+                "maxSurge": "25%",
+                "maxUnavailable": "25%"
+            },
+            "type": "RollingUpdate"
+        },
+        "template": {
+            "metadata": {
+                "labels": {
+                    "k8s-app": "tigera-operator",
+                    "name": "tigera-operator"
+                }
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "args": [
+                            "-manage-crds=true",
+                            "-zap-devel=false"
+                        ],
+                        "command": [
+                            "operator"
+                        ],
+                        "env": [
+                            {
+                                "name": "WATCH_NAMESPACE"
+                            },
+                            {
+                                "name": "POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "OPERATOR_NAME",
+                                "value": "tigera-operator"
+                            },
+                            {
+                                "name": "TIGERA_OPERATOR_INIT_IMAGE_VERSION",
+                                "value": "v1.44.0"
+                            }
+                        ],
+                        "envFrom": [
+                            {
+                                "configMapRef": {
+                                    "name": "kubernetes-services-endpoint",
+                                    "optional": true
+                                }
+                            }
+                        ],
+                        "image": "quay.io/tigera/operator:v1.44.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "tigera-operator",
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "50m",
+                                "memory": "192Mi"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/calico",
+                                "name": "var-lib-calico",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirstWithHostNet",
+                "hostNetwork": true,
+                "nodeSelector": {
+                    "kubernetes.io/os": "linux"
+                },
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "serviceAccount": "tigera-operator",
+                "serviceAccountName": "tigera-operator",
+                "terminationGracePeriodSeconds": 60,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "operator": "Exists"
+                    },
+                    {
+                        "effect": "NoSchedule",
+                        "operator": "Exists"
+                    }
+                ],
+                "volumes": [
+                    {
+                        "hostPath": {
+                            "path": "/var/lib/calico",
+                            "type": ""
+                        },
+                        "name": "var-lib-calico"
+                    }
+                ]
+            }
+        }
+    },
+    "status": {
+        "availableReplicas": 1,
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-11-16T16:41:35Z",
+                "lastUpdateTime": "2026-11-16T16:41:35Z",
+                "message": "Deployment has minimum availability.",
+                "reason": "MinimumReplicasAvailable",
+                "status": "True",
+                "type": "Available"
+            },
+            {
+                "lastTransitionTime": "2026-11-16T16:40:32Z",
+                "lastUpdateTime": "2026-11-29T15:13:42Z",
+                "message": "ReplicaSet \"tigera-operator-66996f4c86\" has successfully progressed.",
+                "reason": "NewReplicaSetAvailable",
+                "status": "True",
+                "type": "Progressing"
+            }
+        ],
+        "observedGeneration": 2,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+    }
+}
+===== CALICO CSI =====
+{
+    "apiVersion": "apps/v1",
+    "kind": "DaemonSet",
+    "metadata": {
+        "annotations": {
+            "deprecated.daemonset.template.generation": "2",
+            "operator.tigera.io/custom-overrides": "resources"
+        },
+        "creationTimestamp": "2026-11-16T16:41:41Z",
+        "generation": 2,
+        "labels": {
+            "app.kubernetes.io/component": "Installation.operator.tigera.io",
+            "app.kubernetes.io/instance": "default",
+            "app.kubernetes.io/managed-by": "tigera-operator",
+            "app.kubernetes.io/name": "csi-node-driver",
+            "app.kubernetes.io/part-of": "Calico",
+            "k8s-app": "csi-node-driver"
+        },
+        "name": "csi-node-driver",
+        "namespace": "calico-system",
+        "ownerReferences": [
+            {
+                "apiVersion": "operator.tigera.io/v1",
+                "blockOwnerDeletion": true,
+                "controller": true,
+                "kind": "Installation",
+                "name": "default",
+                "uid": "d87e359b-71c9-4c46-a6c1-5d80057b225a"
+            }
+        ],
+        "resourceVersion": "778621",
+        "uid": "dc6f2dcc-7078-402c-ac36-4d0b20c2c4a4"
+    },
+    "spec": {
+        "revisionHistoryLimit": 10,
+        "selector": {
+            "matchLabels": {
+                "k8s-app": "csi-node-driver"
+            }
+        },
+        "template": {
+            "metadata": {
+                "labels": {
+                    "app.kubernetes.io/component": "Installation.operator.tigera.io",
+                    "app.kubernetes.io/instance": "default",
+                    "app.kubernetes.io/managed-by": "tigera-operator",
+                    "app.kubernetes.io/name": "csi-node-driver",
+                    "app.kubernetes.io/part-of": "Calico",
+                    "k8s-app": "csi-node-driver",
+                    "name": "csi-node-driver"
+                }
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "args": [
+                            "--nodeid=$(KUBE_NODE_NAME)",
+                            "--loglevel=$(LOG_LEVEL)"
+                        ],
+                        "command": [
+                            "/usr/bin/calico",
+                            "component",
+                            "csi"
+                        ],
+                        "env": [
+                            {
+                                "name": "LOG_LEVEL",
+                                "value": "warn"
+                            },
+                            {
+                                "name": "KUBE_NODE_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "spec.nodeName"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "CALICO_API_GROUP",
+                                "value": "projectcalico.org/v3"
+                            }
+                        ],
+                        "image": "quay.io/calico/calico:v3.33.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "calico-csi",
+                        "resources": {
+                            "limits": {
+                                "cpu": "200m",
+                                "memory": "128Mi"
+                            },
+                            "requests": {
+                                "cpu": "10m",
+                                "memory": "32Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": true,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "privileged": true,
+                            "runAsGroup": 0,
+                            "runAsNonRoot": false,
+                            "runAsUser": 0,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/kubelet",
+                                "mountPropagation": "Bidirectional",
+                                "name": "kubelet-dir"
+                            },
+                            {
+                                "mountPath": "/csi",
+                                "name": "socket-dir"
+                            },
+                            {
+                                "mountPath": "/var/run",
+                                "name": "varrun"
+                            }
+                        ]
+                    },
+                    {
+                        "args": [
+                            "--v=5",
+                            "--csi-address=$(ADDRESS)",
+                            "--kubelet-registration-path=$(DRIVER_REG_SOCK_PATH)"
+                        ],
+                        "command": [
+                            "/usr/bin/csi-node-driver-registrar"
+                        ],
+                        "env": [
+                            {
+                                "name": "ADDRESS",
+                                "value": "/csi/csi.sock"
+                            },
+                            {
+                                "name": "DRIVER_REG_SOCK_PATH",
+                                "value": "/var/lib/kubelet/plugins/csi.tigera.io/csi.sock"
+                            },
+                            {
+                                "name": "KUBE_NODE_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "spec.nodeName"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "CALICO_API_GROUP",
+                                "value": "projectcalico.org/v3"
+                            }
+                        ],
+                        "image": "quay.io/calico/calico:v3.33.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "csi-node-driver-registrar",
+                        "resources": {
+                            "limits": {
+                                "cpu": "200m",
+                                "memory": "128Mi"
+                            },
+                            "requests": {
+                                "cpu": "10m",
+                                "memory": "32Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": true,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "privileged": true,
+                            "runAsGroup": 0,
+                            "runAsNonRoot": false,
+                            "runAsUser": 0,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/registration",
+                                "name": "registration-dir"
+                            },
+                            {
+                                "mountPath": "/csi",
+                                "name": "socket-dir"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "nodeSelector": {
+                    "kubernetes.io/os": "linux"
+                },
+                "priorityClassName": "system-node-critical",
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "serviceAccount": "csi-node-driver",
+                "serviceAccountName": "csi-node-driver",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "key": "CriticalAddonsOnly",
+                        "operator": "Exists"
+                    },
+                    {
+                        "effect": "NoSchedule",
+                        "operator": "Exists"
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "operator": "Exists"
+                    }
+                ],
+                "volumes": [
+                    {
+                        "hostPath": {
+                            "path": "/var/lib/kubelet",
+                            "type": "Directory"
+                        },
+                        "name": "kubelet-dir"
+                    },
+                    {
+                        "hostPath": {
+                            "path": "/var/lib/kubelet/plugins_registry",
+                            "type": "Directory"
+                        },
+                        "name": "registration-dir"
+                    },
+                    {
+                        "hostPath": {
+                            "path": "/var/lib/kubelet/plugins/csi.tigera.io",
+                            "type": "DirectoryOrCreate"
+                        },
+                        "name": "socket-dir"
+                    },
+                    {
+                        "hostPath": {
+                            "path": "/var/run",
+                            "type": ""
+                        },
+                        "name": "varrun"
+                    }
+                ]
+            }
+        },
+        "updateStrategy": {
+            "rollingUpdate": {
+                "maxSurge": 0,
+                "maxUnavailable": 1
+            },
+            "type": "RollingUpdate"
+        }
+    },
+    "status": {
+        "currentNumberScheduled": 3,
+        "desiredNumberScheduled": 3,
+        "numberAvailable": 3,
+        "numberMisscheduled": 0,
+        "numberReady": 3,
+        "observedGeneration": 2,
+        "updatedNumberScheduled": 3
+    }
+}

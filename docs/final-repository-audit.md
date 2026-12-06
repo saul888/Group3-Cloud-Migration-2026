@@ -26,3 +26,7 @@ Basis: merged main at c03c1172e0b58215267cba015f8ef6a9271c4c75; official Fall26_
 - Preserve original test evidence; distinguish measured results, historical observations, estimates and limitations.
 
 No grade prediction or claim of full compliance. This audit has not changed the running environment.
+
+## December 6 live verification addendum
+
+The existing cluster recovered after the Azure restart. See [December 6 evidence](../evidence/final-verification/2026-12-06/README.md) for the current cluster, database, monitoring, backup and independent Windows HTTPS/API checks. All three Team 3 products remain present. Resource coverage is still 27/27; both probes 22/27. Screenshots supplied by Denzel are awaiting binary upload. Historical sample availability remains distinct from the 10/10 samples after restart. No fresh rebuild or full production restore is claimed.

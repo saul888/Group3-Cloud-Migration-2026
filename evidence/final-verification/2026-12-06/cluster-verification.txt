@@ -1,0 +1,162 @@
+Source: Denzel's uploaded PowerShell transcript; successful check output only.
+
+===== CURRENT DATE =====
+Sun Dec  6 11:24:57 UTC 2026
+===== KUBERNETES NODES =====
+NAME     STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION              CONTAINER-RUNTIME
+denzel   Ready    worker          19d   v1.36.6   10.30.0.45    <none>        Ubuntu 24.04.5 LTS   6.8.0-151-generic (amd64)   containerd://2.2.1
+john     Ready    control-plane   19d   v1.36.6   10.30.0.137   <none>        Ubuntu 24.04.5 LTS   6.8.0-151-generic (amd64)   containerd://2.2.1
+keza     Ready    worker          19d   v1.36.6   10.30.0.238   <none>        Ubuntu 24.04.5 LTS   6.8.0-151-generic (amd64)   containerd://2.2.1
+===== ALL PODS =====
+NAMESPACE            NAME                                       READY   STATUS      RESTARTS        AGE
+calico-system        calico-kube-controllers-6f4fd485f4-w4qn9   1/1     Running     5 (3m4s ago)    6d20h
+calico-system        calico-node-h6trn                          1/1     Running     5 (3m5s ago)    6d20h
+calico-system        calico-node-t7nx9                          1/1     Running     5 (3m4s ago)    6d20h
+calico-system        calico-node-ww5n8                          1/1     Running     5 (3m4s ago)    6d20h
+calico-system        calico-typha-65f5d6d86-jsdj7               1/1     Running     5 (3m4s ago)    6d20h
+calico-system        calico-typha-65f5d6d86-x9c4z               1/1     Running     5 (3m4s ago)    6d20h
+calico-system        csi-node-driver-492lv                      2/2     Running     10 (3m4s ago)   6d20h
+calico-system        csi-node-driver-h9wnl                      2/2     Running     10 (3m4s ago)   6d20h
+calico-system        csi-node-driver-scjsv                      2/2     Running     10 (3m5s ago)   6d20h
+cert-manager         cert-manager-7599b4467-dhpfs               1/1     Running     5 (3m4s ago)    6d20h
+cert-manager         cert-manager-cainjector-7fc4cdc8cb-sjsqs   1/1     Running     5 (3m4s ago)    6d20h
+cert-manager         cert-manager-startupapicheck-z7cfq         0/1     Completed   0               14d
+cert-manager         cert-manager-webhook-79c58c49f9-dlfth      1/1     Running     5 (3m4s ago)    6d20h
+flashtans-db         backup-manual-2-xn5gg                      0/1     Completed   0               5d17h
+flashtans-db         mongodb-0                                  2/2     Running     10 (3m4s ago)   6d20h
+flashtans-db         mongodb-1                                  2/2     Running     10 (3m5s ago)   6d20h
+flashtans-db         mongodb-2                                  2/2     Running     10 (3m4s ago)   6d20h
+flashtans-db         mongodb-backup-29933400-ls6ns              0/1     Completed   0               6d9h
+flashtans-db         mongodb-backup-29942040-67vjw              0/1     Completed   0               2m17s
+flashtans-db         mongodb-exporter-79556bb979-85kk5          1/1     Running     5 (3m4s ago)    6d23h
+flashtans            flashtans-app-764f5dc64f-66cms             1/1     Running     7 (3m4s ago)    6d19h
+flashtans            flashtans-app-764f5dc64f-hnk2p             1/1     Running     10 (106s ago)   7d11h
+kube-system          coredns-55889dd6b6-2sgs8                   1/1     Running     5 (3m4s ago)    6d20h
+kube-system          coredns-55889dd6b6-flwsv                   1/1     Running     5 (3m4s ago)    6d20h
+kube-system          etcd-john                                  1/1     Running     13 (3m5s ago)   19d
+kube-system          kube-apiserver-john                        1/1     Running     13 (3m5s ago)   19d
+kube-system          kube-controller-manager-john               1/1     Running     13 (3m5s ago)   19d
+kube-system          kube-proxy-h5xll                           1/1     Running     5 (3m4s ago)    6d20h
+kube-system          kube-proxy-ptlkl                           1/1     Running     5 (3m4s ago)    6d20h
+kube-system          kube-proxy-pzgh6                           1/1     Running     5 (3m5s ago)    6d20h
+kube-system          kube-scheduler-john                        1/1     Running     13 (3m5s ago)   19d
+kube-system          metrics-server-6dff8cbdd9-5jtjd            1/1     Running     6 (3m4s ago)    6d21h
+local-path-storage   local-path-provisioner-6c868bbf55-7kslx    1/1     Running     5 (3m4s ago)    6d21h
+monitoring           alertmanager-kps-alertmanager-0            2/2     Running     10 (3m4s ago)   6d20h
+monitoring           blackbox-exporter-7fcbf467df-5vpxl         1/1     Running     5 (3m4s ago)    6d20h
+monitoring           grafana-5b56f4dd4c-cz69q                   1/1     Running     5 (3m4s ago)    7d12h
+monitoring           kps-kube-state-metrics-54888b8f9b-rmbcd    1/1     Running     6 (3m4s ago)    6d20h
+monitoring           kps-operator-797c964f4f-dnxlt              1/1     Running     6 (3m4s ago)    6d20h
+monitoring           kps-prometheus-node-exporter-2msxr         1/1     Running     5 (3m5s ago)    6d20h
+monitoring           kps-prometheus-node-exporter-nh55m         1/1     Running     5 (3m4s ago)    6d20h
+monitoring           kps-prometheus-node-exporter-z9475         1/1     Running     5 (3m4s ago)    6d20h
+monitoring           prometheus-kps-prometheus-0                2/2     Running     10 (3m4s ago)   6d20h
+tigera-operator      tigera-operator-66996f4c86-k8z5x           1/1     Running     5 (3m5s ago)    6d20h
+traefik              group3-traefik-c5878c67d-mnhzx             1/1     Running     5 (3m4s ago)    6d21h
+===== CALICO =====
+NAME      AVAILABLE   PROGRESSING   DEGRADED   SINCE   MESSAGE
+calico    True        False         False      116s    All objects available
+ippools   True        False         False      19d     All objects available
+tiers     True        False         False      19d     All objects available
+===== STORAGE =====
+NAMESPACE      NAME                                                       STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS        VOLUMEATTRIBUTESCLASS   AGE
+flashtans-db   data-mongodb-0                                             Bound    pvc-ff0ac305-9881-4f29-acb5-b3d482ed669a   5Gi        RWO            local-path-retain   <unset>                 13d
+flashtans-db   data-mongodb-1                                             Bound    pvc-e09da6a5-b641-4764-be8f-aea6860d8bcd   5Gi        RWO            local-path-retain   <unset>                 13d
+flashtans-db   data-mongodb-2                                             Bound    pvc-96822891-90da-4548-95b5-8d57e77501ed   5Gi        RWO            local-path-retain   <unset>                 13d
+flashtans-db   mongodb-backups                                            Bound    pvc-abed22e4-6c4f-48ce-8c79-5ff660fc5466   5Gi        RWO            local-path-retain   <unset>                 7d12h
+monitoring     grafana-data                                               Bound    pvc-36d34ab9-51d1-4cea-bd92-da0706c87aaf   1Gi        RWO            local-path-retain   <unset>                 12d
+monitoring     prometheus-kps-prometheus-db-prometheus-kps-prometheus-0   Bound    pvc-4b31888c-8b16-4b30-8a58-51344f48c894   5Gi        RWO            local-path-retain   <unset>                 7d12h
+===== APPLICATION =====
+NAME                                 READY   STATUS    RESTARTS        AGE
+pod/flashtans-app-764f5dc64f-66cms   1/1     Running   7 (3m4s ago)    6d19h
+pod/flashtans-app-764f5dc64f-hnk2p   1/1     Running   10 (106s ago)   7d11h
+
+NAME                    TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+service/flashtans-app   NodePort   10.96.206.47   <none>        80:30300/TCP   13d
+
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/flashtans-app   2/2     2            2           13d
+
+NAME                                       DESIRED   CURRENT   READY   AGE
+replicaset.apps/flashtans-app-764f5dc64f   2         2         2       13d
+
+NAME                                                REFERENCE                  TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/flashtans-app   Deployment/flashtans-app   cpu: 8%/60%   2         4         2          8d
+NAME            REFERENCE                  TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+flashtans-app   Deployment/flashtans-app   cpu: 8%/60%   2         4         2          8d
+NAME     CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)
+denzel   93m          4%       2067Mi          54%
+john     152m         7%       2513Mi          65%
+keza     135m         6%       2305Mi          60%
+NAME                             CPU(cores)   MEMORY(bytes)
+flashtans-app-764f5dc64f-66cms   10m          89Mi
+flashtans-app-764f5dc64f-hnk2p   6m           32Mi
+===== MONGODB =====
+NAME                       READY   AGE   CONTAINERS       IMAGES
+statefulset.apps/mongodb   3/3     13d   mongod,mongosh   mongo:4.4.30,mongo:8.0.38
+
+NAME                                    READY   STATUS      RESTARTS        AGE     IP               NODE     NOMINATED NODE   READINESS GATES
+pod/backup-manual-2-xn5gg               0/1     Completed   0               5d17h   <none>           denzel   <none>           <none>
+pod/mongodb-0                           2/2     Running     10 (3m5s ago)   6d20h   10.244.54.77     denzel   <none>           <none>
+pod/mongodb-1                           2/2     Running     10 (3m6s ago)   6d20h   10.244.210.249   john     <none>           <none>
+pod/mongodb-2                           2/2     Running     10 (3m5s ago)   6d20h   10.244.249.177   keza     <none>           <none>
+pod/mongodb-backup-29933400-ls6ns       0/1     Completed   0               6d9h    <none>           denzel   <none>           <none>
+pod/mongodb-backup-29942040-67vjw       0/1     Completed   0               2m18s   10.244.54.79     denzel   <none>           <none>
+pod/mongodb-exporter-79556bb979-85kk5   1/1     Running     5 (3m5s ago)    6d23h   10.244.54.85     denzel   <none>           <none>
+===== MONITORING =====
+NAME                                          READY   STATUS    RESTARTS        AGE
+pod/alertmanager-kps-alertmanager-0           2/2     Running   10 (3m5s ago)   6d20h
+pod/blackbox-exporter-7fcbf467df-5vpxl        1/1     Running   5 (3m5s ago)    6d20h
+pod/grafana-5b56f4dd4c-cz69q                  1/1     Running   5 (3m5s ago)    7d12h
+pod/kps-kube-state-metrics-54888b8f9b-rmbcd   1/1     Running   6 (3m5s ago)    6d20h
+pod/kps-operator-797c964f4f-dnxlt             1/1     Running   6 (3m5s ago)    6d20h
+pod/kps-prometheus-node-exporter-2msxr        1/1     Running   5 (3m6s ago)    6d20h
+pod/kps-prometheus-node-exporter-nh55m        1/1     Running   5 (3m5s ago)    6d20h
+pod/kps-prometheus-node-exporter-z9475        1/1     Running   5 (3m5s ago)    6d20h
+pod/prometheus-kps-prometheus-0               2/2     Running   10 (3m5s ago)   6d20h
+
+NAME                                   TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                      AGE
+service/alertmanager-operated          ClusterIP   None            <none>        9093/TCP,9094/TCP,9094/UDP   7d12h
+service/blackbox-exporter              ClusterIP   10.101.84.64    <none>        9115/TCP                     7d12h
+service/grafana                        ClusterIP   10.103.83.200   <none>        80/TCP                       12d
+service/kps-alertmanager               ClusterIP   10.102.46.200   <none>        9093/TCP,8080/TCP            7d12h
+service/kps-kube-state-metrics         ClusterIP   10.105.237.80   <none>        8080/TCP                     7d12h
+service/kps-operator                   ClusterIP   10.105.83.229   <none>        443/TCP                      7d12h
+service/kps-prometheus                 ClusterIP   10.110.75.20    <none>        9090/TCP,8080/TCP            7d12h
+service/kps-prometheus-node-exporter   ClusterIP   10.108.21.91    <none>        9100/TCP                     7d12h
+service/prometheus-operated            ClusterIP   None            <none>        9090/TCP                     7d12h
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+mongodb-exporter   1/1     1            1           6d23h
+===== BACKUPS =====
+NAME                           SCHEDULE    TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cronjob.batch/mongodb-backup   0 2 * * *   Etc/UTC    False     0        9h              7d12h
+
+NAME                                STATUS     COMPLETIONS   DURATION   AGE
+job.batch/backup-manual-2           Complete   1/1           6s         5d17h
+job.batch/mongodb-backup-29933400   Complete   1/1           4s         6d9h
+job.batch/mongodb-backup-29942040   Complete   1/1           49s        2m19s
+===== TLS CERTIFICATES =====
+NAMESPACE    NAME                     READY   SECRET                   AGE
+flashtans    flashtans-app-prod-tls   True    flashtans-app-prod-tls   13d
+monitoring   grafana-prod-tls         True    grafana-prod-tls         12d
+traefik      group3-staging-cert      True    group3-staging-tls       14d
+===== PUBLIC ACCESS =====
+app.team3.group9.xyz
+HTTP: 301
+HTTPS: 200 | TLS: 0
+monitor.team3.group9.xyz
+HTTP: 301
+HTTPS: 302 | TLS: 0
+===== APPLICATION READINESS =====
+{"status":"ready"}
+===== MIGRATED PRODUCTS =====
+[{"_id":"94f49eea-cc71-4a56-9d70-052bc4c2b960","id":"94f49eea-cc71-4a56-9d70-052bc4c2b960","name":"USB-C to Ethernet Adapter","price":18.5,"description":"Compact adapter that adds a wired Gigabit Ethernet connection to compatible laptops with USB-C ports.","image":"/images/placeholder.jpg","stock":50,"created_at":"2026-11-23T06:05:47.689Z","updated_at":"2026-11-23T06:05:47.689Z"},{"_id":"66285051-e85e-4173-b95f-9bd8995859c7","id":"66285051-e85e-4173-b95f-9bd8995859c7","name":"Samsung Portable SSD 1TB","price":99.99,"description":"Portable 1TB solid-state drive for fast file transfers, virtual machine storage, backups, and development projects.","image":"/images/placeholder.jpg","stock":20,"created_at":"2026-11-23T06:05:13.172Z","updated_at":"2026-11-23T06:05:13.172Z"},{"_id":"a8eca739-d12e-4330-a6c1-ccb0a19dd5fd","id":"a8eca739-d12e-4330-a6c1-ccb0a19dd5fd","name":"Raspberry Pi 5 (8GB)","price":95,"description":"Compact single-board computer with 8GB RAM, ideal for Linux, Docker containers, automation, and cloud computing labs.","image":"/images/placeholder.jpg","stock":15,"created_at":"2026-11-23T06:04:11.595Z","updated_at":"2026-11-23T06:04:11.595Z"},{"_id":"aa912180-3f52-46c8-86cb-3f41827cfb2c","id":"aa912180-3f52-46c8-86cb-3f41827cfb2c","name":"Team 3 Cloud Engineer Hoodie","price":45,"description":"Premium hoodie for Team 3 cloud engineers, celebrating Kubernetes, Docker, OpenStack and MongoDB migration.","image":"/images/placeholder.jpg","stock":30,"created_at":"2026-11-21T11:13:44.000Z","updated_at":"2026-11-21T11:13:44.000Z"},{"_id":"5ee78bb8-03ff-4903-9e4f-fb6619a9bc2e","id":"5ee78bb8-03ff-4903-9e4f-fb6619a9bc2e","name":"Team 3 Kigali Coffee Mug","price":15,"description":"Premium coffee mug celebrating Team 3's CMU Africa cloud computing and enterprise migration project.","image":"/images/placeholder.jpg","stock":40,"created_at":"2026-11-21T11:13:08.000Z","updated_at":"2026-11-21T11:13:08.000Z"},{"_id":"c3050bd0-a70d-4a41-b6dd-967039839957","id":"c3050bd0-a70d-4a41-b6dd-967039839957","name":"Team 3 Cloud Computing T-Shirt","price":25,"description":"Comfortable Team 3 cloud computing T-shirt celebrating our CMU Africa cloud migration project.","image":"/images/placeholder.jpg","stock":50,"created_at":"2026-11-21T11:12:21.000Z","updated_at":"2026-11-21T11:12:21.000Z"},{"_id":"2ee5ecca-b3d2-410c-a824-c5e1f8af8fe8","id":"2ee5ecca-b3d2-410c-a824-c5e1f8af8fe8","name":"Persistence video test","price":10.99,"description":"This is a test","image":"/images/placeholder.jpg","stock":22,"created_at":"2026-10-09T20:28:06.000Z","updated_at":"2026-10-09T20:28:06.000Z"},{"_id":"b4759464-bf30-463f-8dd4-dc5523b47557","id":"b4759464-bf30-463f-8dd4-dc5523b47557","name":"Docker Persistence Test","price":25.99,"description":"Testing MySQL named volume","image":"/images/placeholder.jpg","stock":50,"created_at":"2026-10-08T09:14:03.000Z","updated_at":"2026-10-08T09:14:03.000Z"},{"_id":"1","id":"1","name":"Buckets","price":29.99,"description":"Amazon S3 Buckets for scalable storage","image":"/images/placeholder.jpg","stock":50,"created_at":"2026-10-08T08:56:59.000Z","updated_at":"2026-10-08T08:56:59.000Z"},{"_id":"2","id":"2","name":"Load Balancers","price":34.99,"description":"Customizable load balancers for your applications","image":"/images/placeholder.jpg","stock":30,"created_at":"2026-10-08T08:56:59.000Z","updated_at":"2026-10-08T08:56:59.000Z"},{"_id":"3","id":"3","name":"Microsoft Azure","price":24.99,"description":"Cloud computing services for building, testing, and deploying applications","image":"/images/placeholder.jpg","stock":25,"created_at":"2026-10-08T08:56:59.000Z","updated_at":"2026-10-08T08:56:59.000Z"}]
+===== RESOURCE AND PROBE AUDIT =====
+cert-manager cert-manager cert-manager-controller readinessProbe
+cert-manager cert-manager-cainjector cert-manager-cainjector readinessProbe,livenessProbe
+tigera-operator tigera-operator tigera-operator readinessProbe,livenessProbe
+calico-system csi-node-driver calico-csi readinessProbe,livenessProbe
+calico-system csi-node-driver csi-node-driver-registrar readinessProbe,livenessProbe
+Resource configurations: 27 / 27
+Fully compliant: 22 / 27
+===== VERIFICATION FINISHED =====
