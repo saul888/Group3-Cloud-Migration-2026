@@ -8,7 +8,7 @@
 
 ## Install
 
-PR #22 supplies the working exporter at the existing path below; its duplicate backup and monitoring manifests were removed. Merge #22 before #24. These are Keza's canonical baseline values; after merging PR #23, preserve the subsequent resource/probe hardening overlays in kubernetes/hardening/README.md. Start with existing namespaces, working MongoDB, local-path-retain storage, Grafana PVC/service/ingress, and securely provisioned Grafana and MongoDB Secret prerequisites. The combined fresh installation has not been independently tested. Do not apply changes to the live cluster simply to reproduce evidence.
+PR #22 supplies the working exporter at the existing path below; its duplicate backup and monitoring manifests were removed. PRs #22, #23 and #24 are already merged. These are Keza's canonical baseline values; preserve the subsequent resource/probe hardening overlays in kubernetes/hardening/README.md, including the December 6 follow-up patches. Start with existing namespaces, working MongoDB, local-path-retain storage, Grafana PVC/service/ingress, and securely provisioned Grafana and MongoDB Secret prerequisites. The combined fresh installation has not been independently tested. Do not apply changes to the live cluster simply to reproduce evidence.
 ```bash
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts && helm repo update
 bash kubernetes/scripts/create-monitoring-secrets.sh

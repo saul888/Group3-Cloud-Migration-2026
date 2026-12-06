@@ -44,6 +44,8 @@ The Ubuntu repository supplies containerd, so record its version on a rebuild.
 
 ## 2. Initialize john only
 
+The command below uses the original observed control-plane address. Replace `10.30.0.137` with the actual private IP assigned to john on a clean rebuild. Do not run kubeadm init against the existing cluster.
+
 ```bash
 sudo kubeadm init \
   --kubernetes-version=v1.36.6 \
@@ -112,6 +114,6 @@ Worker roles may display `<none>`; this is normal.
 | Nodes -> Typha hosts | TCP 5473 | Calico Typha |
 | Authorized administration paths -> nodes | TCP 22 | SSH |
 
-Preserve required outbound DNS and package/image access. Later ingress is planned
+Preserve required outbound DNS and package/image access. Ingress is now configured
 on TCP NodePorts `30080` and `30443`, accessible only from the DevStack host.
 

@@ -31,7 +31,7 @@ Use the [ordered deployment guide](docs/deployment-guide.md) for host prerequisi
 
 [Infrastructure](infrastructure/) · [Kubernetes](kubernetes/) · [Application code](application/) · [Evidence](evidence/)
 
-Recorded results: 8 legacy products migrated into a destination with 3 preexisting products (11 total); all three Team 3 items verified. Scout reported 31→0 CVEs at scan time; HPA 2→4→2; 14,494 HTTPS requests, zero reported failures, p95 75 ms. Backup/restore normal and deliberate failure tests verified. Blackbox availability 99.5612% of available samples, not a complete 24-hour SLA. Five system-container probe exceptions remain documented.
+Recorded results: 8 legacy products migrated into a destination with 3 preexisting products (11 total); all three Team 3 items verified. Scout reported 31→0 CVEs at scan time; HPA 2→4→2; 14,494 HTTPS requests, zero reported failures, p95 75 ms. Backup/restore normal and deliberate failure tests verified. Blackbox availability 99.5612% of available samples, not a complete 24-hour SLA. December 6 follow-ups verified 25/27 regular workload templates with both probes and 27/27 with CPU/memory requests and limits. The two operator-managed CSI exceptions remain documented. [Latest verification evidence](evidence/final-verification/2026-12-06/).
 
 Never commit populated Secrets, private keys, kubeconfig, Terraform state or database backup archives. Preserve original evidence and use teammate-reviewed PRs. GitHub integration is not Canvas submission.
 
