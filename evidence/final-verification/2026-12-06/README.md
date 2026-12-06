@@ -13,3 +13,5 @@ Important: 10/10 Blackbox samples available in the 24-hour lookback after restar
 Follow-up: [controller probe verification](controller-probe-followup.txt) records 23/27 fully configured after the successful cert-manager controller rollout. Four exceptions remain; the original 22/27 observation above is historical.
 
 Second follow-up: [cainjector verification](cainjector-probe-followup.txt) records 24/27 configured templates, three exceptions remain. Liveness stability beyond its initial delay is not yet verified.
+
+Third follow-up: [Tigera verification](tigera-probe-followup.txt) records 25/27 configured templates. Two operator-managed CSI exceptions remain; sustained Tigera liveness still to be verified.

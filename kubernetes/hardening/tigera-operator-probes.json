@@ -1,0 +1,55 @@
+{
+  "spec": {
+    "strategy": {
+      "type": "RollingUpdate",
+      "rollingUpdate": {
+        "maxSurge": 0,
+        "maxUnavailable": 1
+      }
+    },
+    "template": {
+      "spec": {
+        "containers": [
+          {
+            "name": "tigera-operator",
+            "env": [
+              {
+                "name": "METRICS_ENABLED",
+                "value": "true"
+              },
+              {
+                "name": "METRICS_HOST",
+                "value": "127.0.0.1"
+              },
+              {
+                "name": "METRICS_PORT",
+                "value": "9484"
+              }
+            ],
+            "readinessProbe": {
+              "httpGet": {
+                "host": "127.0.0.1",
+                "path": "/metrics",
+                "port": 9484
+              },
+              "initialDelaySeconds": 30,
+              "periodSeconds": 20,
+              "timeoutSeconds": 10,
+              "failureThreshold": 6
+            },
+            "livenessProbe": {
+              "tcpSocket": {
+                "host": "127.0.0.1",
+                "port": 9484
+              },
+              "initialDelaySeconds": 60,
+              "periodSeconds": 30,
+              "timeoutSeconds": 5,
+              "failureThreshold": 6
+            }
+          }
+        ]
+      }
+    }
+  }
+}
