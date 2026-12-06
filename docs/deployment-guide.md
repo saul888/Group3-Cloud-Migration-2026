@@ -98,7 +98,25 @@ Historical baseline evidence is [here](../docs/milestone2_submission_index.md). 
 From john, run the [private primary port-forward script](../kubernetes/scripts/mongodb-port-forward.sh). In a separate workstation terminal open the authenticated loopback tunnel (substitute the assigned jump and Floating IP):
 
 ```bash
-ssh -N -L 127.0.0.1:27018:127.0.0.1:27018 -J azureuser@102.133.163.20 ubuntu@172.24.4.107
+From `john`, start `bash kubernetes/scripts/mongodb-port-forward.sh` and leave it running.
+
+The workstation must have authorized SSH access to `john` before using ProxyJump. In our deployment, the OpenStack private key is held by the `stack` account on the DevStack host, so we use two SSH tunnels instead:
+
+**On Azure, as `stack` (in a separate terminal):**
+
+```bash
+ssh -i ~/.ssh/group3-k8s -N -L 127.0.0.1:27018:127.0.0.1:27018 ubuntu@172.24.4.107
+```
+
+**On the workstation (in another terminal):**
+
+```bash
+ssh -N -L 127.0.0.1:27018:127.0.0.1:27018 group3-azure
+```
+
+The `group3-azure` alias requires the workstation's existing SSH configuration. For a new lab, replace the alias, IP addresses, and OpenStack key path with the appropriate authorized values. Run the workstation tunnel in the same environment as the migration client, or verify that the client can reach the forwarded localhost port.
+
+Keep both SSH tunnels and the Kubernetes port-forward running while performing the migration. This makes MongoDB accessible to the migration client through `127.0.0.1:27018` without copying the OpenStack private key to the workstation. Run the migration dry run before any approved write.7
 ```
 
 Securely obtain the generated migration-only env file `~/group3-secrets/renzel-migration.env` from the authorized database operator, keep it outside Git, and export the variables from it and the workstation MySQL env file before running the migration. Example on the workstation with both protected files available:
