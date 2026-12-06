@@ -208,7 +208,7 @@ Follow [backup/restore instructions](../kubernetes/backup/README.md): apply the 
 
 ## 8. Hardening and final gates
 
-Apply [hardening overlays](../kubernetes/hardening/README.md) after baseline releases; do not overwrite them with unmodified baseline Helm values. Stage rollouts, retain existing values, and verify after each. The December 6 follow-up patches in that README improved regular workload probe coverage to 25/27; all 27 have CPU/memory requests and limits. Two operator-managed CSI exceptions remain. Do not invent probes or claim all containers comply. Validate each follow-up patch against the pinned version and verify rollout, sustained stability and application health.
+Apply [hardening overlays](../kubernetes/hardening/README.md) after baseline releases; do not overwrite them with unmodified baseline Helm values. Stage rollouts, retain existing values, and verify after each. The December 6 follow-up patches and CSI admission policy in that README achieved 28/28 effective regular workload container types and 47/47 active instances with both probes and resources. Apply the CSI policy only to the verified versions; validate injection with a server-side dry run and, when authorized, replace CSI pods sequentially as documented. Operator templates alone do not reflect injected fields. Static pods, init containers and Jobs are outside the recorded audit scope. Validate each follow-up patch against the pinned version and verify rollout, sustained stability and application health.
 
 ```bash
 kubectl get nodes -o wide

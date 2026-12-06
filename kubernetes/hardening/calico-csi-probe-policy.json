@@ -1,0 +1,54 @@
+{
+  "apiVersion": "admissionregistration.k8s.io/v1",
+  "kind": "MutatingAdmissionPolicy",
+  "metadata": {
+    "name": "group3-calico-csi-probes"
+  },
+  "spec": {
+    "failurePolicy": "Ignore",
+    "reinvocationPolicy": "Never",
+    "matchConstraints": {
+      "namespaceSelector": {
+        "matchLabels": {
+          "kubernetes.io/metadata.name": "calico-system"
+        }
+      },
+      "objectSelector": {
+        "matchLabels": {
+          "k8s-app": "csi-node-driver",
+          "app.kubernetes.io/managed-by": "tigera-operator"
+        }
+      },
+      "resourceRules": [
+        {
+          "apiGroups": [
+            ""
+          ],
+          "apiVersions": [
+            "v1"
+          ],
+          "operations": [
+            "CREATE"
+          ],
+          "resources": [
+            "pods"
+          ]
+        }
+      ]
+    },
+    "matchConditions": [
+      {
+        "name": "exact-csi-containers",
+        "expression": "request.namespace == \"calico-system\" && size(object.spec.containers) == 2 && object.spec.containers[0].name == \"calico-csi\" && object.spec.containers[1].name == \"csi-node-driver-registrar\" && object.spec.containers.all(c, c.image == \"quay.io/calico/calico:v3.33.0\")"
+      }
+    ],
+    "mutations": [
+      {
+        "patchType": "JSONPatch",
+        "jsonPatch": {
+          "expression": "[JSONPatch{op:\"add\",path:\"/spec/containers/0/readinessProbe\",value:Object.spec.containers.readinessProbe{httpGet: Object.spec.containers.readinessProbe.httpGet{path:\"/healthz\",port:9808},initialDelaySeconds:20,periodSeconds:20,timeoutSeconds:5,failureThreshold:6}},\nJSONPatch{op:\"add\",path:\"/spec/containers/0/livenessProbe\",value:Object.spec.containers.livenessProbe{httpGet: Object.spec.containers.livenessProbe.httpGet{path:\"/healthz\",port:9808},initialDelaySeconds:90,periodSeconds:20,timeoutSeconds:5,failureThreshold:6}},\nJSONPatch{op:\"add\",path:\"/spec/containers/1/readinessProbe\",value:Object.spec.containers.readinessProbe{httpGet: Object.spec.containers.readinessProbe.httpGet{path:\"/healthz\",port:9809},initialDelaySeconds:20,periodSeconds:20,timeoutSeconds:5,failureThreshold:6}},\nJSONPatch{op:\"add\",path:\"/spec/containers/1/livenessProbe\",value:Object.spec.containers.livenessProbe{httpGet: Object.spec.containers.livenessProbe.httpGet{path:\"/healthz\",port:9809},initialDelaySeconds:90,periodSeconds:20,timeoutSeconds:5,failureThreshold:6}},\nJSONPatch{op:\"add\",path:\"/spec/containers/1/args/-\",value:\"--http-endpoint=:9809\"},\nJSONPatch{op:\"add\",path:\"/spec/containers/-\",value:Object.spec.containers{\n  name:\"csi-health-check\",\n  image:\"registry.k8s.io/sig-storage/livenessprobe:v2.20.0\",\n  args:[\"--csi-address=/csi/csi.sock\",\"--health-port=9808\"],\n  resources:Object.spec.containers.resources{\n    requests:{\"cpu\":\"50m\",\"memory\":\"64Mi\"},\n    limits:{\"cpu\":\"200m\",\"memory\":\"128Mi\"}\n  },\n  securityContext:Object.spec.containers.securityContext{\n    runAsUser:0,\n    allowPrivilegeEscalation:false,\n    readOnlyRootFilesystem:true,\n    capabilities:Object.spec.containers.securityContext.capabilities{\n      drop:[\"ALL\"]\n    }\n  },\n  volumeMounts:[\n    Object.spec.containers.volumeMounts{\n      name:\"socket-dir\",\n      mountPath:\"/csi\"\n    }\n  ],\n  readinessProbe:Object.spec.containers.readinessProbe{tcpSocket: Object.spec.containers.readinessProbe.tcpSocket{port:9808},initialDelaySeconds:15,periodSeconds:20,timeoutSeconds:5,failureThreshold:6},\n  livenessProbe:Object.spec.containers.livenessProbe{tcpSocket: Object.spec.containers.livenessProbe.tcpSocket{port:9808},initialDelaySeconds:60,periodSeconds:20,timeoutSeconds:5,failureThreshold:6}\n}}]"
+        }
+      }
+    ]
+  }
+}
