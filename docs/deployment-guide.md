@@ -123,7 +123,10 @@ The `group3-azure` alias must already be configured on the workstation. For a fr
 
 Keep both tunnels and the Kubernetes port-forward running during migration. The migration client can then connect through `127.0.0.1:27018`. Verify connectivity and perform a dry run before any approved write.
 
-Securely obtain the generated migration-only env file `~/group3-secrets/renzel-migration.env` from the authorized database operator, keep it outside Git, and export the variables from it and the workstation MySQL env file before running the migration. Example on the workstation with both protected files available:
+
+Securely obtain the generated migration-only environment file `~/group3-secrets/renzel-migration.env` from the authorized database operator. On the workstation, securely place a copy at `$HOME/group3-legacy-secrets/renzel-migration.env` so that it matches the commands below. Keep both files outside Git, restrict access to authorized users, and never expose their credentials.
+
+From a Linux or WSL terminal on the workstation, with both protected environment files available:
 
 ```bash
 set -a
