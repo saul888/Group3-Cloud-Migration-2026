@@ -15,3 +15,5 @@ Follow-up: [controller probe verification](controller-probe-followup.txt) record
 Second follow-up: [cainjector verification](cainjector-probe-followup.txt) records 24/27 configured templates, three exceptions remain. Liveness stability beyond its initial delay is not yet verified.
 
 Third follow-up: [Tigera verification](tigera-probe-followup.txt) records 25/27 configured templates. Two operator-managed CSI exceptions remain; sustained Tigera liveness still to be verified.
+
+Fourth follow-up: [Tigera stability and CSI registration](csi-stability-followup.txt) verifies operational health; last probe audit remains 25/27 with two vendor-managed exceptions. No CSI changes made.
