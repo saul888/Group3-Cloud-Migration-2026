@@ -1,0 +1,33 @@
+Source: Denzel's PowerShell transcript, December 6, 2026. Recorded output, not a new independent execution.
+
+===== VERIFY METRICS ENDPOINT =====
+Metrics endpoint responding successfully
+===== DRY RUN =====
+deployment.apps/cert-manager-cainjector
+===== APPLY PROBES =====
+deployment.apps/cert-manager-cainjector patched
+Waiting for deployment "cert-manager-cainjector" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "cert-manager-cainjector" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "cert-manager-cainjector" rollout to finish: 1 old replicas are pending termination...
+deployment "cert-manager-cainjector" successfully rolled out
+===== FINAL HEALTH =====
+NAME                                       READY   STATUS        RESTARTS      AGE
+cert-manager-64b465dcb7-2ls6z              1/1     Running       0             5m46s
+cert-manager-cainjector-77bd8f6df8-mvxsv   1/1     Running       0             22s
+cert-manager-cainjector-7fc4cdc8cb-sjsqs   1/1     Terminating   5 (83m ago)   6d21h
+cert-manager-startupapicheck-z7cfq         0/1     Completed     0             14d
+cert-manager-webhook-79c58c49f9-dlfth      1/1     Running       5 (83m ago)   6d21h
+NAMESPACE    NAME                     READY   SECRET                   AGE
+flashtans    flashtans-app-prod-tls   True    flashtans-app-prod-tls   13d
+monitoring   grafana-prod-tls         True    grafana-prod-tls         12d
+traefik      group3-staging-cert      True    group3-staging-tls       14d
+NAME     STATUS   ROLES           AGE   VERSION
+denzel   Ready    worker          19d   v1.36.6
+john     Ready    control-plane   19d   v1.36.6
+keza     Ready    worker          19d   v1.36.6
+{"status":"ready"}
+===== PROBE AUDIT =====
+tigera-operator tigera-operator readinessProbe,livenessProbe
+calico-system calico-csi readinessProbe,livenessProbe
+calico-system csi-node-driver-registrar readinessProbe,livenessProbe
+Fully configured: 24 / 27

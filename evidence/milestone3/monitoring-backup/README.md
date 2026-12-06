@@ -1,6 +1,6 @@
 # Milestone 3 — monitoring and backup verification
 
-29 November 2026, Group 3. Uwimbabazi Keza implemented the monitoring stack, dashboard, backup and restore workflow and prepared the exporter Secret. John Akech enabled the exporter ingress rule. Denzel Mboya deployed the exporter using the existing Secret, verified the original dashboard and collected this evidence. These are distinct contributions. John reviewed PR #22 on 30 November and requested deduplication; formal approval of the corrected revision is still pending.
+29 November 2026, Group 3. Uwimbabazi Keza implemented the monitoring stack, dashboard, backup and restore workflow and prepared the exporter Secret. John Akech enabled the exporter ingress rule. Denzel Mboya deployed the exporter using the existing Secret, verified the original dashboard and collected this evidence. These are distinct contributions. John reviewed PR #22 on 30 November and requested deduplication; Keza approved the corrected implementation/evidence revision; the requested documentation update was completed and PR #22 merged.
 
 ## Verified results
 

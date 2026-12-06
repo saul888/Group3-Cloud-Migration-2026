@@ -1,0 +1,34 @@
+Source: Denzel's pasted PowerShell output, December 6, 2026. Selected verbatim command results, not a fresh independent execution.
+
+===== VERIFY HEALTH ENDPOINT =====
+ok
+===== SERVER-SIDE DRY RUN =====
+deployment.apps/cert-manager
+===== APPLY READINESS PROBE =====
+deployment.apps/cert-manager patched
+Waiting for deployment "cert-manager" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "cert-manager" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "cert-manager" rollout to finish: 1 old replicas are pending termination...
+deployment "cert-manager" successfully rolled out
+===== POST-CHANGE VALIDATION =====
+NAME                                       READY   STATUS        RESTARTS      AGE
+cert-manager-64b465dcb7-2ls6z              1/1     Running       0             11s
+cert-manager-7599b4467-dhpfs               1/1     Terminating   5 (77m ago)   6d21h
+cert-manager-cainjector-7fc4cdc8cb-sjsqs   1/1     Running       5 (77m ago)   6d21h
+cert-manager-startupapicheck-z7cfq         0/1     Completed     0             14d
+cert-manager-webhook-79c58c49f9-dlfth      1/1     Running       5 (77m ago)   6d21h
+NAMESPACE    NAME                     READY   SECRET                   AGE
+flashtans    flashtans-app-prod-tls   True    flashtans-app-prod-tls   13d
+monitoring   grafana-prod-tls         True    grafana-prod-tls         12d
+traefik      group3-staging-cert      True    group3-staging-tls       14d
+NAME     STATUS   ROLES           AGE   VERSION
+denzel   Ready    worker          19d   v1.36.6
+john     Ready    control-plane   19d   v1.36.6
+keza     Ready    worker          19d   v1.36.6
+{"status":"ready"}
+===== PROBE AUDIT =====
+cert-manager cert-manager-cainjector readinessProbe,livenessProbe
+tigera-operator tigera-operator readinessProbe,livenessProbe
+calico-system calico-csi readinessProbe,livenessProbe
+calico-system csi-node-driver-registrar readinessProbe,livenessProbe
+Fully configured: 23 / 27

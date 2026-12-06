@@ -1,0 +1,78 @@
+Source: Denzel supplied terminal output December 6; selected execution output, no independent execution.
+
+===== PRE-FLIGHT =====
+NAME                       MUTATIONS   PARAMKIND   AGE
+group3-calico-csi-probes   1           <unset>     26m
+NAME                       POLICYNAME                 PARAMREF   AGE
+group3-calico-csi-probes   group3-calico-csi-probes   <unset>    26m
+Admission policy: PASS
+===== UPDATING NODE: keza =====
+pod "csi-node-driver-492lv" deleted from calico-system namespace
+Replacement: csi-node-driver-2lfmz
+pod/csi-node-driver-2lfmz condition met
+===== HEALTH ENDPOINTS =====
+ok
+ok
+===== LIVENESS STABILITY =====
+calico-csi: CONFIGURATION PASS
+csi-node-driver-registrar: CONFIGURATION PASS
+csi-health-check: CONFIGURATION PASS
+calico-csi Ready: True Restarts: 0
+csi-health-check Ready: True Restarts: 0
+csi-node-driver-registrar Ready: True Restarts: 0
+CSI registration: PASS
+node/keza condition met
+tigerastatus.operator.tigera.io/calico condition met
+tigerastatus.operator.tigera.io/calico condition met
+{"status":"ready"}
+SUCCESS: keza passed all CSI checks.
+===== UPDATING NODE: john =====
+pod "csi-node-driver-scjsv" deleted from calico-system namespace
+Replacement: csi-node-driver-vgmbm
+pod/csi-node-driver-vgmbm condition met
+===== HEALTH ENDPOINTS =====
+ok
+ok
+===== LIVENESS STABILITY =====
+calico-csi: CONFIGURATION PASS
+csi-node-driver-registrar: CONFIGURATION PASS
+csi-health-check: CONFIGURATION PASS
+calico-csi Ready: True Restarts: 0
+csi-health-check Ready: True Restarts: 0
+csi-node-driver-registrar Ready: True Restarts: 0
+CSI registration: PASS
+node/john condition met
+tigerastatus.operator.tigera.io/calico condition met
+tigerastatus.operator.tigera.io/calico condition met
+{"status":"ready"}
+SUCCESS: john passed all CSI checks.
+===== FINAL CSI STATUS =====
+NAME              DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+csi-node-driver   3         3         3       3            3           kubernetes.io/os=linux   19d
+NAME                    READY   STATUS    RESTARTS   AGE     IP               NODE     NOMINATED NODE   READINESS GATES
+csi-node-driver-2lfmz   3/3     Running   0          5m10s   10.244.249.188   keza     <none>           <none>
+csi-node-driver-nlbfq   3/3     Running   0          21m     10.244.54.82     denzel   <none>           <none>
+csi-node-driver-vgmbm   3/3     Running   0          2m35s   10.244.210.250   john     <none>           <none>
+NODE     DRIVERS
+denzel   csi.tigera.io
+john     csi.tigera.io
+keza     csi.tigera.io
+NAME      AVAILABLE   PROGRESSING   DEGRADED   SINCE   MESSAGE
+calico    True        False         False      3h5m    All objects available
+ippools   True        False         False      19d     All objects available
+tiers     True        False         False      19d     All objects available
+NAME     STATUS   ROLES           AGE   VERSION
+denzel   Ready    worker          19d   v1.36.6
+john     Ready    control-plane   19d   v1.36.6
+keza     Ready    worker          19d   v1.36.6
+NAMESPACE    NAME                     READY   SECRET                   AGE
+flashtans    flashtans-app-prod-tls   True    flashtans-app-prod-tls   13d
+monitoring   grafana-prod-tls         True    grafana-prod-tls         12d
+traefik      group3-staging-cert      True    group3-staging-tls       15d
+===== FINAL RUNNING CONTAINER AUDIT =====
+Configured workload container types: 28 / 28
+Configured live container instances: 47 / 47
+PASS: All audited live containers have probes and resources.
+===== APPLICATION HEALTH =====
+{"status":"ready"}
+SUCCESS: FINAL CSI ROLLOUT COMPLETE.

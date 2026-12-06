@@ -1,0 +1,65 @@
+Source: Denzel's pasted PowerShell verification output, December 6, 2026, approximately 11:28 UTC. Selected verbatim results. No credentials or backup archive contents included.
+
+===== MONGODB REPLICA HEALTH =====
+[
+  {
+    name: 'mongodb-0.mongodb.flashtans-db.svc.cluster.local:27017',
+    state: 'PRIMARY',
+    health: 1,
+    optime: ISODate('2026-12-06T11:28:17.000Z')
+  },
+  {
+    name: 'mongodb-1.mongodb.flashtans-db.svc.cluster.local:27017',
+    state: 'SECONDARY',
+    health: 1,
+    optime: ISODate('2026-12-06T11:28:16.000Z')
+  },
+  {
+    name: 'mongodb-2.mongodb.flashtans-db.svc.cluster.local:27017',
+    state: 'SECONDARY',
+    health: 1,
+    optime: ISODate('2026-12-06T11:28:16.000Z')
+  }
+]
+===== LATEST BACKUP =====
+[backup] start 20261206T112302Z
+2026-12-06T11:23:22.030+0000    writing `admin.system.users` to "archive `/backups/rs0-20261206T112302Z.archive.gz.partial`"
+2026-12-06T11:23:22.066+0000    done dumping `admin.system.users` (5 documents)
+2026-12-06T11:23:22.066+0000    writing `admin.system.version` to "archive `/backups/rs0-20261206T112302Z.archive.gz.partial`"
+2026-12-06T11:23:22.080+0000    done dumping `admin.system.version` (2 documents)
+2026-12-06T11:23:22.080+0000    writing `flash_tans_db.products` to "archive `/backups/rs0-20261206T112302Z.archive.gz.partial`"
+2026-12-06T11:23:22.080+0000    writing `flash_tans_db.customers` to "archive `/backups/rs0-20261206T112302Z.archive.gz.partial`"
+2026-12-06T11:23:22.083+0000    writing `flash_tans_db.orders` to "archive `/backups/rs0-20261206T112302Z.archive.gz.partial`"
+2026-12-06T11:23:22.128+0000    done dumping `flash_tans_db.orders` (0 documents)
+2026-12-06T11:23:22.132+0000    done dumping `flash_tans_db.customers` (0 documents)
+2026-12-06T11:23:22.149+0000    done dumping `flash_tans_db.products` (11 documents)
+2026-12-06T11:23:22.154+0000    writing captured oplog to ``
+2026-12-06T11:23:22.161+0000            dumped 1 oplog entry
+[backup] manifest: {"products":11,"customers":0,"orders":0,"team3":[{"name":"Team 3 Cloud Computing T-Shirt","price":25,"stock":50},{"name":"Team 3 Cloud Engineer Hoodie","price":45,"stock":30},{"name":"Team 3 Kigali Coffee Mug","price":15,"stock":40}]}
+[backup] wrote 4.0K to /backups/rs0-20261206T112302Z.archive.gz
+
+[Selected last three archive-list entries]
+-rw-r--r-- 1 mongodb mongodb 3.4K Dec  6 11:23 rs0-20261206T112302Z.archive.gz
+-rw-r--r-- 1 mongodb mongodb  235 Dec  6 11:23 rs0-20261206T112302Z.archive.gz.manifest.json
+-rw-r--r-- 1 mongodb mongodb  107 Dec  6 11:23 rs0-20261206T112302Z.archive.gz.sha256
+
+===== PROMETHEUS METRICS =====
+mongodb_up
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"mongodb_up","container":"mongodb-exporter","endpoint":"metrics","instance":"10.244.54.85:9216","job":"mongodb-exporter","namespace":"flashtans-db","pod":"mongodb-exporter-79556bb979-85kk5","service":"mongodb-exporter"},"value":[1796556503.433,"1"]}]}}
+sum by (type) (rate(mongodb_op_counters_total[2m]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"type":"command"},"value":[1796556503.448,"3.544444444444444"]},{"metric":{"type":"delete"},"value":[1796556503.448,"0"]},{"metric":{"type":"getmore"},"value":[1796556503.448,"0.3"]},{"metric":{"type":"insert"},"value":[1796556503.448,"0"]},{"metric":{"type":"query"},"value":[1796556503.448,"0.1333333333333333"]},{"metric":{"type":"update"},"value":[1796556503.448,"0"]}]}}
+sum(mongodb_connections{state="current"})
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1796556503.459,"14"]}]}}
+probe_success{target="flashtans-app"}
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"probe_success","container":"blackbox-exporter","endpoint":"http","instance":"https://app.team3.group9.xyz","job":"blackbox-exporter","namespace":"monitoring","pod":"blackbox-exporter-7fcbf467df-5vpxl","service":"blackbox-exporter","target":"flashtans-app"},"value":[1796556503.471,"1"]}]}}
+(probe_ssl_earliest_cert_expiry{target="flashtans-app"}-time())/86400
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"container":"blackbox-exporter","endpoint":"http","instance":"https://app.team3.group9.xyz","job":"blackbox-exporter","namespace":"monitoring","pod":"blackbox-exporter-7fcbf467df-5vpxl","service":"blackbox-exporter","target":"flashtans-app"},"value":[1796556503.483,"76.72879070601806"]}]}}
+count_over_time(probe_success{target="flashtans-app"}[24h])
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"container":"blackbox-exporter","endpoint":"http","instance":"https://app.team3.group9.xyz","job":"blackbox-exporter","namespace":"monitoring","pod":"blackbox-exporter-7fcbf467df-5vpxl","service":"blackbox-exporter","target":"flashtans-app"},"value":[1796556503.494,"10"]}]}}
+sum_over_time(probe_success{target="flashtans-app"}[24h])
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"container":"blackbox-exporter","endpoint":"http","instance":"https://app.team3.group9.xyz","job":"blackbox-exporter","namespace":"monitoring","pod":"blackbox-exporter-7fcbf467df-5vpxl","service":"blackbox-exporter","target":"flashtans-app"},"value":[1796556503.505,"10"]}]}}
+===== DEPLOYED APPLICATION IMAGE =====
+POD                              IMAGE                                    DIGEST
+flashtans-app-764f5dc64f-66cms   renzel001/team3-flashtans-mongo:v2.0.3   sha256:ec6378ed4e226fdc1a73f70421c081aee5ef8d38aa843b548fbdfbfefeb59af8
+flashtans-app-764f5dc64f-hnk2p   renzel001/team3-flashtans-mongo:v2.0.3   sha256:ec6378ed4e226fdc1a73f70421c081aee5ef8d38aa843b548fbdfbfefeb59af8
+===== VERIFICATION COMPLETE =====

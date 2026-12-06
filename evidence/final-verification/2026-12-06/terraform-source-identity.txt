@@ -1,0 +1,23 @@
+Source: Denzel supplied PowerShell transcript, December 6, 2026. Selected execution output; no independent execution or infrastructure modification. Git blob SHA-1 comparisons used the eight files on PR #25 at a062a3eaf37f5bbfc8d51e120e6d7fa960124019. The log search covered readable .log/.txt/.out files named for Terraform or apply under /opt/stack with size up to 10 MB; no matching success records were returned. It does not prove that no original record exists elsewhere.
+
+===== TERRAFORM FILE COMPARISON =====
+.terraform.lock.hcl MATCH
+compute.tf MATCH
+floating-ip.tf MATCH
+group3-k8s.pub MATCH
+keypair.tf MATCH
+network.tf MATCH
+providers.tf MATCH
+security.tf MATCH
+Matching GitHub files: 8 / 8
+Additional Terraform files:
+===== DEVSTACK VERSION =====
+e66e72e0cdb4e652df430e6afb8cfa24fb8e178e
+stable/2026.2
+===== SAFE DEVSTACK CONFIGURATION =====
+HOST_IP=172.16.0.4
+FLOATING_RANGE=172.24.4.0/24
+IPV4_ADDRS_SAFE_TO_USE=10.20.0.0/24
+===== SEARCH FOR TERRAFORM EVIDENCE =====
+===== SEARCH FOR SUCCESSFUL APPLY RECORDS =====
+===== VERIFICATION COMPLETE =====

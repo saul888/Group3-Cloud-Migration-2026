@@ -1,0 +1,35 @@
+Source: Denzel's supplied PowerShell terminal output, December 6, 2026. Selected command output; not a new independent execution.
+
+===== SAVE CURRENT CONFIGURATION =====
+===== DRY RUN =====
+deployment.apps/tigera-operator
+===== APPLY TIGERA CONFIGURATION =====
+deployment.apps/tigera-operator patched
+Waiting for deployment spec update to be observed...
+Waiting for deployment "tigera-operator" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "tigera-operator" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "tigera-operator" rollout to finish: 0 of 1 updated replicas are available...
+Waiting for deployment "tigera-operator" rollout to finish: 0 of 1 updated replicas are available...
+deployment "tigera-operator" successfully rolled out
+===== VERIFY METRICS ENDPOINT =====
+Metrics endpoint verified
+===== CLUSTER HEALTH =====
+NAME                               READY   STATUS    RESTARTS   AGE   IP            NODE   NOMINATED NODE   READINESS GATES
+tigera-operator-667d67fd48-trblc   1/1     Running   0          47s   10.30.0.137   john   <none>           <none>
+NAME      AVAILABLE   PROGRESSING   DEGRADED   SINCE   MESSAGE
+calico    True        False         False      97m     All objects available
+ippools   True        False         False      19d     All objects available
+tiers     True        False         False      19d     All objects available
+NAME     STATUS   ROLES           AGE   VERSION
+denzel   Ready    worker          19d   v1.36.6
+john     Ready    control-plane   19d   v1.36.6
+keza     Ready    worker          19d   v1.36.6
+NAMESPACE    NAME                     READY   SECRET                   AGE
+flashtans    flashtans-app-prod-tls   True    flashtans-app-prod-tls   13d
+monitoring   grafana-prod-tls         True    grafana-prod-tls         12d
+traefik      group3-staging-cert      True    group3-staging-tls       14d
+{"status":"ready"}
+===== PROBE AUDIT =====
+calico-system calico-csi readinessProbe,livenessProbe
+calico-system csi-node-driver-registrar readinessProbe,livenessProbe
+Fully configured: 25 / 27

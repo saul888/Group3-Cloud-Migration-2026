@@ -1,0 +1,33 @@
+{
+  "spec": {
+    "template": {
+      "spec": {
+        "containers": [
+          {
+            "name": "cert-manager-cainjector",
+            "readinessProbe": {
+              "httpGet": {
+                "path": "/metrics",
+                "port": "http-metrics"
+              },
+              "initialDelaySeconds": 15,
+              "periodSeconds": 20,
+              "timeoutSeconds": 5,
+              "failureThreshold": 6
+            },
+            "livenessProbe": {
+              "httpGet": {
+                "path": "/metrics",
+                "port": "http-metrics"
+              },
+              "initialDelaySeconds": 30,
+              "periodSeconds": 30,
+              "timeoutSeconds": 10,
+              "failureThreshold": 6
+            }
+          }
+        ]
+      }
+    }
+  }
+}

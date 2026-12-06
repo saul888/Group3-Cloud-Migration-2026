@@ -27,7 +27,7 @@ Windows Workstation
 Microsoft Azure VM
 group3-devstack
 Ubuntu 24.04 LTS
-16 vCPUs | 64 GiB RAM | 256 GiB Disk
+8 vCPUs | 32 GiB RAM (current host; originally 16 vCPUs | 64 GiB)
         |
         v
 OpenStack DevStack
@@ -69,9 +69,9 @@ This address belongs to the OpenStack external network hosted within Azure. It i
 | Resource group | `Group-Three` |
 | Region | South Africa North |
 | Operating system | Ubuntu 24.04 LTS |
-| VM size | Standard D16s_v5 |
-| vCPUs | 16 |
-| RAM | 64 GiB |
+| VM size | Standard D8s_v5 (resized from D16s_v5) |
+| vCPUs | 8 (originally 16) |
+| RAM | 32 GiB (originally 64) |
 | Disk | 256 GiB |
 | Private IP | `172.16.0.4` |
 | Public IP at verification | `102.133.163.20` |
@@ -131,16 +131,16 @@ The `security.tf` file creates `group3-k8s-security`. It was tightened for the a
 | Protocol/port | Permitted source | Purpose |
 |---|---|---|
 | ICMP | `10.30.0.0/24` | Private-network diagnostics |
-| TCP 22 | `172.24.4.0/24` | SSH from the OpenStack external network |
+| TCP 22 | `172.24.4.1/32` | SSH from the DevStack host only |
 | TCP 22 | `10.30.0.0/24` | Internal administrative SSH |
 | TCP 6443 | `10.30.0.0/24` | Kubernetes API |
 | TCP 10250 | `10.30.0.0/24` | Kubelet API |
 | TCP 5473 | `10.30.0.0/24` | Calico Typha (confirm required) |
 | UDP 4789 | `10.30.0.0/24` | Calico VXLAN encapsulation |
+| TCP 30080 | `172.24.4.1/32` | Traefik HTTP NodePort from DevStack |
+| TCP 30443 | `172.24.4.1/32` | Traefik HTTPS NodePort from DevStack |
 
-The original unrestricted internal TCP/UDP ingress rules were removed. The Terraform configuration does not explicitly define egress rules. Before claiming least-privilege completion, confirm that the `172.24.4.0/24` SSH source is no broader than necessary, and whether Typha actually uses TCP 5473 in this deployment.
-
-No application NodePort ingress rules are included in the Phase 1 template. When NodePorts are added in later phases, their ingress sources **must be restricted to the DevStack host's verified IP**. Post-hardening test evidence is under `evidence/milestone1/infrastructure/16-*.png`, `17-*.png` and `18-*.png`.
+The original unrestricted internal TCP/UDP ingress rules were removed. The Terraform configuration does not explicitly define egress rules. The original Phase 1 SSH scope was narrowed later. The current checked-in template includes both restricted Traefik NodePorts; Typha is deployed. Verify the live rules with `openstack security group rule list group3-k8s-security`. The raw application NodePort 30300 is not independently opened to the DevStack host; public HTTPS uses Traefik. Post-hardening test evidence is under `evidence/milestone1/infrastructure/16-*.png`, `17-*.png` and `18-*.png`.
 
 ### 4.3 SSH Authentication
 
@@ -249,11 +249,12 @@ The original working directory was:
 ### 6.3 Terraform Commands
 
 ```bash
-terraform init
-terraform fmt
+terraform init -lockfile=readonly
+terraform fmt -check
 terraform validate
-terraform plan
-terraform apply
+terraform plan -out=group3.tfplan
+# Review the saved plan; only on the approved fresh project/workspace:
+terraform apply group3.tfplan
 ```
 
 | Command | Purpose |
@@ -276,7 +277,28 @@ A fresh clone of this repository does not contain the state associated with the 
 
 **Do not run `terraform apply` or `terraform destroy` against the existing deployment from an independent workspace without coordinating Terraform state management.**
 
-An authorized deployment in another OpenStack environment may also require adjustments to images, flavors, networks, and authentication settings.
+An authorized deployment in another OpenStack environment may also require adjustments to images, flavors, networks, and authentication settings. For a fresh lab, prepare your own SSH keypair, place only its public key in the local checkout as `group3-k8s.pub`, and keep the private key outside Git. See the [ordered deployment guide](../../docs/deployment-guide.md) for the complete example. Do not change the key in the active state workspace merely to reproduce evidence.
+
+### 6.5 Read-only verification of the original workspace
+
+John's original workspace was `/opt/stack/group3-terraform`. Coordinate with John before running a refreshed plan, avoid simultaneous Terraform operations, and verify this is the original state workspace. Authenticate using the existing openrc; do not print it, credentials or state contents.
+
+```bash
+source /opt/stack/devstack/openrc admin admin
+cd /opt/stack/group3-terraform
+test -s terraform.tfstate || { echo 'STOP: original local state not found'; exit 1; }
+terraform version
+terraform validate
+terraform state list
+openstack server list
+openstack floating ip list
+openstack network list
+openstack router list
+openstack security group rule list group3-k8s-security
+terraform plan -detailed-exitcode -no-color -lock-timeout=30s
+```
+
+Plan exit 0 means no changes; 2 means proposed changes (inspect, do not apply); 1 means error. Preserve the plan result and sanitized resource listing, not the raw state. A no-change plan establishes current configuration/state consistency only. For the rubric's one-run deployment requirement, recover John's original `terraform apply` transcript or screenshot showing the initial creation summary and verify the project resources were created by Terraform, not manually in Horizon. No second deployment or destructive recreation is required merely to recover existing evidence.
 
 ## 7. Verification Results
 
@@ -371,7 +393,7 @@ The current implementation has the following limitations:
 1. **Single Azure host:** All three OpenStack instances run on the same underlying Azure VM, creating a single point of failure.
 2. **Development environment:** DevStack is intended for development and testing rather than production operations.
 3. **Local Terraform state:** A shared remote state backend has not been configured.
-4. **Residual security considerations:** Verify SSH source scope, necessity of Calico Typha access, and restrict all future application NodePort ingress to the DevStack host.
+4. **Residual security considerations:** The current template restricts external SSH and the two Traefik NodePorts to the DevStack host. Verify actual live rules and the required Calico Typha access.
 5. **No direct public application access:** The OpenStack Floating IP is not publicly routable from the internet.
 6. **Kubernetes not provisioned by Terraform:** The configuration creates Ubuntu instances but does not install or initialize Kubernetes.
 
@@ -426,3 +448,10 @@ The contribution also included troubleshooting virtualization and networking iss
 **Group 3 — Enterprise Cloud Migration**
 **Carnegie Mellon University Africa**
 **04-646A Cloud Computing Systems, Fall 2026**
+## December 6 live infrastructure re-verification
+
+Denzel verified the original workspace `/opt/stack/group3-terraform`: Terraform v1.17.2 with OpenStack provider v3.4.0, configuration valid, 20 managed resource entries and 2 data-source entries in state, three member-named VMs ACTIVE, group3 network/subnet/router present, Floating IP 172.24.4.107 mapped to john (10.30.0.137), and all nine explicit ingress rules present. External SSH and Traefik 30080/30443 are restricted to 172.24.4.1/32. The observed IPv4/IPv6 unrestricted rules are egress, not ingress. Refreshed plan exited 0: no differences. See [terminal evidence](../../evidence/final-verification/2026-12-06/terraform-live-verification.txt). This confirms live consistency with the original workspace configuration, not byte-for-byte identity of the workspace files with GitHub, nor an independently witnessed original single-run creation. Recover original apply evidence from John if available. No infrastructure changes were applied.
+
+### December 6 source identity follow-up
+
+All eight checked workspace files (six .tf files, provider lockfile and public key) matched Git blob hashes at PR #25 commit a062a3eaf37f5bbfc8d51e120e6d7fa960124019; no additional .tf files were listed. This complements the earlier successful validation and zero-change plan, establishing byte-for-byte identity for those eight files. DevStack branch stable/2026.2 and commit e66e72e0cdb4e652df430e6afb8cfa24fb8e178e were observed; selected non-secret local.conf settings are in [the transcript](../../evidence/final-verification/2026-12-06/terraform-source-identity.txt). A limited search of readable Terraform/apply log files under /opt/stack returned no original apply completion record. Ask John for any retained original screenshot or transcript; do not fabricate or destroy/recreate infrastructure. A complete clean deployment has not been independently demonstrated.

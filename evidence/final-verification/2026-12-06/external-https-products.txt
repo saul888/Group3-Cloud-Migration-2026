@@ -1,0 +1,17 @@
+Source: Windows PowerShell output supplied by Denzel on December 6, 2026. Command output excerpt, not a new test.
+
+===== app.team3.group9.xyz =====
+HTTP: 301
+HTTPS: 200 | TLS: 0
+
+===== monitor.team3.group9.xyz =====
+HTTP: 301
+HTTPS: 302 | TLS: 0
+
+Total products: 11
+
+name                           price stock
+----                           ----- -----
+Team 3 Cloud Engineer Hoodie      45    30
+Team 3 Kigali Coffee Mug          15    40
+Team 3 Cloud Computing T-Shirt    25    50

@@ -1,0 +1,51 @@
+Source: Denzel's supplied PowerShell output, December 6, 2026. Selected command output and registrar log lines; no new independent execution.
+
+===== TIGERA STABILITY =====
+NAME                               READY   STATUS    RESTARTS   AGE
+tigera-operator-667d67fd48-trblc   1/1     Running   0          10m
+NAME      AVAILABLE   PROGRESSING   DEGRADED   SINCE   MESSAGE
+calico    True        False         False      108m    All objects available
+ippools   True        False         False      19d     All objects available
+tiers     True        False         False      19d     All objects available
+===== CSI DRIVER HEALTH =====
+NAME              DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+csi-node-driver   3         3         3       3            3           kubernetes.io/os=linux   19d
+NAME                    READY   STATUS    RESTARTS        AGE     IP               NODE     NOMINATED NODE   READINESS GATES
+csi-node-driver-492lv   2/2     Running   10 (109m ago)   6d21h   10.244.249.180   keza     <none>           <none>
+csi-node-driver-h9wnl   2/2     Running   10 (109m ago)   6d21h   10.244.54.87     denzel   <none>           <none>
+csi-node-driver-scjsv   2/2     Running   10 (109m ago)   6d21h   10.244.210.248   john     <none>           <none>
+===== CSI DRIVER REGISTRATION =====
+NAME            ATTACHREQUIRED   PODINFOONMOUNT   STORAGECAPACITY   TOKENREQUESTS   REQUIRESREPUBLISH   MODES       AGE
+csi.tigera.io   true             true             false             <unset>         false               Ephemeral   19d
+NODE     DRIVERS
+denzel   csi.tigera.io
+john     csi.tigera.io
+keza     csi.tigera.io
+===== CSI REGISTRAR LOGS (selected lines) =====
+pod/csi-node-driver-492lv
+I1206 11:23:14.294641       1 connection.go:270] "GRPC response" response="{\"name\":\"csi.tigera.io\",\"vendor_version\":\"0.1\"}" err=null
+I1206 11:23:14.295043       1 node_register.go:66] "Registration Server started" socketPath="/registration/csi.tigera.io-reg.sock"
+I1206 11:23:14.300828       1 node_register.go:96] "Skipping HTTP server"
+I1206 11:23:15.084071       1 main.go:102] "Received NotifyRegistrationStatus call" status="plugin_registered:true"
+pod/csi-node-driver-h9wnl
+I1206 11:23:18.009212       1 connection.go:270] "GRPC response" response="{\"name\":\"csi.tigera.io\",\"vendor_version\":\"0.1\"}" err=null
+I1206 11:23:18.010410       1 node_register.go:66] "Registration Server started" socketPath="/registration/csi.tigera.io-reg.sock"
+I1206 11:23:18.014296       1 node_register.go:96] "Skipping HTTP server"
+I1206 11:23:19.134908       1 main.go:102] "Received NotifyRegistrationStatus call" status="plugin_registered:true"
+pod/csi-node-driver-scjsv
+I1206 11:23:08.361352       1 connection.go:270] "GRPC response" response="{\"name\":\"csi.tigera.io\",\"vendor_version\":\"0.1\"}" err=null
+I1206 11:23:08.362095       1 node_register.go:66] "Registration Server started" socketPath="/registration/csi.tigera.io-reg.sock"
+I1206 11:23:08.370695       1 node_register.go:96] "Skipping HTTP server"
+I1206 11:23:09.388120       1 main.go:102] "Received NotifyRegistrationStatus call" status="plugin_registered:true"
+===== FINAL APPLICATION HEALTH =====
+NAME     STATUS   ROLES           AGE   VERSION
+denzel   Ready    worker          19d   v1.36.6
+john     Ready    control-plane   19d   v1.36.6
+keza     Ready    worker          19d   v1.36.6
+NAMESPACE    NAME                     READY   SECRET                   AGE
+flashtans    flashtans-app-prod-tls   True    flashtans-app-prod-tls   13d
+monitoring   grafana-prod-tls         True    grafana-prod-tls         12d
+traefik      group3-staging-cert      True    group3-staging-tls       14d
+{"status":"ready"}
+
+Interpretation: Tigera observed stable beyond its liveness initial delay. CSI registrations and gRPC replies recorded at startup, all three CSI pods currently Ready; not a continuous gRPC health test. No CSI changes made. Last explicit configuration audit 25/27 regular workload container templates, 27/27 resources. Two exceptions remain; the literal full-mark rubric is not satisfied by readiness status alone. No grading outcome guaranteed.

@@ -1,0 +1,70 @@
+Source: Denzel supplied terminal output December 6; selected execution output, no independent execution.
+
+===== PRE-CHANGE HEALTH =====
+NAME     STATUS   ROLES           AGE   VERSION
+denzel   Ready    worker          19d   v1.36.6
+john     Ready    control-plane   19d   v1.36.6
+keza     Ready    worker          19d   v1.36.6
+NAME      AVAILABLE   PROGRESSING   DEGRADED   SINCE   MESSAGE
+calico    True        False         False      164m    All objects available
+ippools   True        False         False      19d     All objects available
+tiers     True        False         False      19d     All objects available
+NAME              DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+csi-node-driver   3         3         3       3            3           kubernetes.io/os=linux   19d
+PASS: Admission mutation still working
+Original pod: csi-node-driver-h9wnl
+Test node: denzel
+===== REPLACE CSI POD ON DENZEL ONLY =====
+pod "csi-node-driver-h9wnl" deleted from calico-system namespace
+Replacement: csi-node-driver-nlbfq
+pod/csi-node-driver-nlbfq condition met
+===== CONTAINER CONFIGURATION =====
+calico-csi: PASS
+csi-node-driver-registrar: PASS
+csi-health-check: PASS
+===== HEALTH ENDPOINTS =====
+ok
+ok
+===== OBSERVE LIVENESS STABILITY =====
+calico-csi Ready: True Restarts: 0
+csi-health-check Ready: True Restarts: 0
+csi-node-driver-registrar Ready: True Restarts: 0
+PASS: All three containers stable
+===== CSI REGISTRATION =====
+csi.tigera.io
+I1206 14:09:18.027761       1 node_register.go:115] "Health check succeeded"
+I1206 14:09:28.660908       1 node_register.go:144] "Attempting to open a gRPC connection" socketfile="/registration/csi.tigera.io-reg.sock"
+I1206 14:09:28.660938       1 connection.go:234] "Connecting" address="unix:///registration/csi.tigera.io-reg.sock"
+I1206 14:09:28.662297       1 node_register.go:152] "Calling node registrar to check if it still responds"
+I1206 14:09:28.662312       1 connection.go:264] "GRPC call" method="/pluginregistration.Registration/GetInfo" request="{}"
+I1206 14:09:28.662485       1 main.go:90] "Received GetInfo call" request=""
+I1206 14:09:28.662626       1 connection.go:270] "GRPC response" response="{\"endpoint\":\"/var/lib/kubelet/plugins/csi.tigera.io/csi.sock\",\"name\":\"csi.tigera.io\",\"supported_versions\":[\"1.0.0\"],\"type\":\"CSIPlugin\"}" err=null
+I1206 14:09:28.662716       1 node_register.go:115] "Health check succeeded"
+I1206 14:09:38.028517       1 node_register.go:144] "Attempting to open a gRPC connection" socketfile="/registration/csi.tigera.io-reg.sock"
+I1206 14:09:38.028895       1 connection.go:234] "Connecting" address="unix:///registration/csi.tigera.io-reg.sock"
+I1206 14:09:38.029604       1 node_register.go:152] "Calling node registrar to check if it still responds"
+I1206 14:09:38.029716       1 connection.go:264] "GRPC call" method="/pluginregistration.Registration/GetInfo" request="{}"
+I1206 14:09:38.030155       1 main.go:90] "Received GetInfo call" request=""
+I1206 14:09:38.030358       1 connection.go:270] "GRPC response" response="{\"endpoint\":\"/var/lib/kubelet/plugins/csi.tigera.io/csi.sock\",\"name\":\"csi.tigera.io\",\"supported_versions\":[\"1.0.0\"],\"type\":\"CSIPlugin\"}" err=null
+I1206 14:09:38.030573       1 node_register.go:115] "Health check succeeded"
+===== FINAL CLUSTER HEALTH =====
+NAME              DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+csi-node-driver   3         3         3       3            3           kubernetes.io/os=linux   19d
+NAME                    READY   STATUS    RESTARTS        AGE     IP               NODE     NOMINATED NODE   READINESS GATES
+csi-node-driver-492lv   2/2     Running   10 (167m ago)   6d22h   10.244.249.180   keza     <none>           <none>
+csi-node-driver-nlbfq   3/3     Running   0               2m35s   10.244.54.82     denzel   <none>           <none>
+csi-node-driver-scjsv   2/2     Running   10 (167m ago)   6d22h   10.244.210.248   john     <none>           <none>
+NAME      AVAILABLE   PROGRESSING   DEGRADED   SINCE   MESSAGE
+calico    True        False         False      166m    All objects available
+ippools   True        False         False      19d     All objects available
+tiers     True        False         False      19d     All objects available
+NAME     STATUS   ROLES           AGE   VERSION
+denzel   Ready    worker          19d   v1.36.6
+john     Ready    control-plane   19d   v1.36.6
+keza     Ready    worker          19d   v1.36.6
+NAMESPACE    NAME                     READY   SECRET                   AGE
+flashtans    flashtans-app-prod-tls   True    flashtans-app-prod-tls   13d
+monitoring   grafana-prod-tls         True    grafana-prod-tls         12d
+traefik      group3-staging-cert      True    group3-staging-tls       15d
+{"status":"ready"}
+SUCCESS: CSI canary passed on denzel.
