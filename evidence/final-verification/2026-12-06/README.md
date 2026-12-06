@@ -17,3 +17,5 @@ Second follow-up: [cainjector verification](cainjector-probe-followup.txt) recor
 Third follow-up: [Tigera verification](tigera-probe-followup.txt) records 25/27 configured templates. Two operator-managed CSI exceptions remain; sustained Tigera liveness still to be verified.
 
 Fourth follow-up: [Tigera stability and CSI registration](csi-stability-followup.txt) verifies operational health; last probe audit remains 25/27 with two vendor-managed exceptions. No CSI changes made.
+
+[Terraform live verification](terraform-live-verification.txt): original state workspace validated, all three VMs ACTIVE, restricted ingress, network/subnet/router/FIP present and plan exit 0. No apply/destroy. Original creation transcript remains outstanding.

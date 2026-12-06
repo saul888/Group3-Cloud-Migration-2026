@@ -448,3 +448,6 @@ The contribution also included troubleshooting virtualization and networking iss
 **Group 3 — Enterprise Cloud Migration**
 **Carnegie Mellon University Africa**
 **04-646A Cloud Computing Systems, Fall 2026**
+## December 6 live infrastructure re-verification
+
+Denzel verified the original workspace `/opt/stack/group3-terraform`: Terraform v1.17.2 with OpenStack provider v3.4.0, configuration valid, 20 managed resource entries and 2 data-source entries in state, three member-named VMs ACTIVE, group3 network/subnet/router present, Floating IP 172.24.4.107 mapped to john (10.30.0.137), and all nine explicit ingress rules present. External SSH and Traefik 30080/30443 are restricted to 172.24.4.1/32. The observed IPv4/IPv6 unrestricted rules are egress, not ingress. Refreshed plan exited 0: no differences. See [terminal evidence](../../evidence/final-verification/2026-12-06/terraform-live-verification.txt). This confirms live consistency with the original workspace configuration, not byte-for-byte identity of the workspace files with GitHub, nor an independently witnessed original single-run creation. Recover original apply evidence from John if available. No infrastructure changes were applied.

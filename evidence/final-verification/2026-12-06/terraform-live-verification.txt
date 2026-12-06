@@ -1,0 +1,174 @@
+Source: Denzel's PowerShell transcript (December 6, 2026), authenticated on the original Azure-hosted Terraform workspace. Selected successful command output. No credentials, private keys, raw Terraform state or saved plan included. No apply or destroy executed.
+
+===== OPENSTACK AUTHENTICATION =====
+===== ORIGINAL TERRAFORM WORKSPACE =====
+/opt/stack/group3-terraform
+===== TERRAFORM VERSION =====
+Terraform v1.17.2
+on linux_amd64
++ provider registry.terraform.io/terraform-provider-openstack/openstack v3.4.0
+
+Your version of Terraform is out of date! The latest version
+is 1.17.3. You can update by downloading from https://developer.hashicorp.com/terraform/install
+
+===== TERRAFORM VALIDATION =====
+Success! The configuration is valid.
+
+===== TERRAFORM MANAGED RESOURCES =====
+data.openstack_networking_network_v2.public
+data.openstack_networking_port_v2.john
+openstack_compute_instance_v2.k8s_nodes["denzel"]
+openstack_compute_instance_v2.k8s_nodes["john"]
+openstack_compute_instance_v2.k8s_nodes["keza"]
+openstack_compute_keypair_v2.k8s
+openstack_networking_floatingip_associate_v2.john
+openstack_networking_floatingip_v2.k8s
+openstack_networking_network_v2.k8s_network
+openstack_networking_router_interface_v2.k8s_router_interface
+openstack_networking_router_v2.k8s_router
+openstack_networking_secgroup_rule_v2.calico_typha
+openstack_networking_secgroup_rule_v2.calico_vxlan
+openstack_networking_secgroup_rule_v2.internal_icmp
+openstack_networking_secgroup_rule_v2.internal_ssh
+openstack_networking_secgroup_rule_v2.kubelet
+openstack_networking_secgroup_rule_v2.kubernetes_api
+openstack_networking_secgroup_rule_v2.ssh
+openstack_networking_secgroup_rule_v2.traefik_http
+openstack_networking_secgroup_rule_v2.traefik_https
+openstack_networking_secgroup_v2.k8s
+openstack_networking_subnet_v2.k8s_subnet
+===== OPENSTACK INSTANCES =====
++------------------------------------+--------+--------+------------------------------------+--------------+-----------+
+| ID                                 | Name   | Status | Networks                           | Image        | Flavor    |
++------------------------------------+--------+--------+------------------------------------+--------------+-----------+
+| 3fcc73be-e9ae-4cba-b26f-           | denzel | ACTIVE | group3-k8s-network=10.30.0.45      | ubuntu-24.04 | m1.medium |
+| 45aa30e42a74                       |        |        |                                    |              |           |
+| 70cb1a23-6fac-4e05-beb8-           | keza   | ACTIVE | group3-k8s-network=10.30.0.238     | ubuntu-24.04 | m1.medium |
+| 9d407da62513                       |        |        |                                    |              |           |
+| 9f6c5823-c1f9-43a0-ad32-           | john   | ACTIVE | group3-k8s-network=10.30.0.137,    | ubuntu-24.04 | m1.medium |
+| a523611e8a6a                       |        |        | 172.24.4.107                       |              |           |
++------------------------------------+--------+--------+------------------------------------+--------------+-----------+
+===== FLOATING IP =====
++-------------------+---------------------+------------------+-------------------+-------------------+-------------------+
+| ID                | Floating IP Address | Fixed IP Address | Port              | Floating Network  | Project           |
++-------------------+---------------------+------------------+-------------------+-------------------+-------------------+
+| c8768b52-3404-    | 172.24.4.107        | 10.30.0.137      | 1f70db02-6c7a-    | c33ddb4f-0813-    | 0114d5b913194c32a |
+| 4449-967e-        |                     |                  | 465f-a882-        | 4927-ab4e-        | 96ab516e8f942e4   |
+| 0f0b30417cb8      |                     |                  | ae2a844883cb      | 7cb49c2197f4      |                   |
++-------------------+---------------------+------------------+-------------------+-------------------+-------------------+
+===== NETWORKS =====
++--------------------------------------+--------------------+----------------------------------------------------------+
+| ID                                   | Name               | Subnets                                                  |
++--------------------------------------+--------------------+----------------------------------------------------------+
+| 88506f90-6da6-44ac-ab9d-4702e3c2fbdd | private            | 8f7947c8-70ee-41eb-9ecc-514595c92877,                    |
+|                                      |                    | ae2459ef-f768-4287-bcc6-ce1a7bd9e19e                     |
+| 90e4dca6-1cf9-4bcf-bc5c-b907ae09a5af | group3-k8s-network | efcc91a7-2cf6-40fa-bf36-3b09a4ca48a0                     |
+| c33ddb4f-0813-4927-ab4e-7cb49c2197f4 | public             | 30319cb1-cde4-456d-925e-40d88609f06d,                    |
+|                                      |                    | 30d716e5-6a3f-4384-bdbf-3c7746c8f6b0                     |
+| e19ea604-a423-4357-a01f-4e5958d7b4d1 | shared             | 2068f68a-ba03-46fe-adde-51f6286f3abd                     |
++--------------------------------------+--------------------+----------------------------------------------------------+
+===== SUBNETS =====
++------------------------------------+---------------------+-------------------------------------+---------------------+
+| ID                                 | Name                | Network                             | Subnet              |
++------------------------------------+---------------------+-------------------------------------+---------------------+
+| 2068f68a-ba03-46fe-                | shared-subnet       | e19ea604-a423-4357-a01f-            | 192.168.233.0/24    |
+| adde-51f6286f3abd                  |                     | 4e5958d7b4d1                        |                     |
+| 30319cb1-cde4-456d-925e-           | public-subnet       | c33ddb4f-0813-4927-ab4e-            | 172.24.4.0/24       |
+| 40d88609f06d                       |                     | 7cb49c2197f4                        |                     |
+| 30d716e5-6a3f-4384-bdbf-           | ipv6-public-subnet  | c33ddb4f-0813-4927-ab4e-            | 2001:db8::/64       |
+| 3c7746c8f6b0                       |                     | 7cb49c2197f4                        |                     |
+| 8f7947c8-70ee-41eb-9ecc-           | private-subnet      | 88506f90-6da6-44ac-                 | 10.20.0.0/26        |
+| 514595c92877                       |                     | ab9d-4702e3c2fbdd                   |                     |
+| ae2459ef-f768-4287-bcc6-           | ipv6-private-subnet | 88506f90-6da6-44ac-                 | fde7:1d0f:eb1f::/64 |
+| ce1a7bd9e19e                       |                     | ab9d-4702e3c2fbdd                   |                     |
+| efcc91a7-2cf6-40fa-                | group3-k8s-subnet   | 90e4dca6-1cf9-4bcf-                 | 10.30.0.0/24        |
+| bf36-3b09a4ca48a0                  |                     | bc5c-b907ae09a5af                   |                     |
++------------------------------------+---------------------+-------------------------------------+---------------------+
+===== ROUTERS =====
++--------------------------------------+-------------------+--------+-------+----------------------------------+------+
+| ID                                   | Name              | Status | State | Project                          | HA   |
++--------------------------------------+-------------------+--------+-------+----------------------------------+------+
+| 2aaed9fa-e58c-407c-98d9-bc35531b10b3 | router1           | ACTIVE | UP    | a2c3a34e8405440d90043e5671b6cdd3 | True |
+| 3b8bec08-821c-479f-b64a-490ca3860e8a | group3-k8s-router | ACTIVE | UP    | 0114d5b913194c32a96ab516e8f942e4 | True |
++--------------------------------------+-------------------+--------+-------+----------------------------------+------+
+===== SECURITY GROUP RULES =====
++---------------+-------------+-----------+---------------+-------------+-----------+-----------------------+----------------------+
+| ID            | IP Protocol | Ethertype | IP Range      | Port Range  | Direction | Remote Security Group | Remote Address Group |
++---------------+-------------+-----------+---------------+-------------+-----------+-----------------------+----------------------+
+| 081a97e8-     | tcp         | IPv4      | 172.24.4.1/32 | 30080:30080 | ingress   | None                  | None                 |
+| 6af7-4393-    |             |           |               |             |           |                       |                      |
+| ae59-         |             |           |               |             |           |                       |                      |
+| b80150d45c51  |             |           |               |             |           |                       |                      |
+| 2a308b14-     | None        | IPv6      | ::/0          |             | egress    | None                  | None                 |
+| 9576-4242-    |             |           |               |             |           |                       |                      |
+| b0ec-         |             |           |               |             |           |                       |                      |
+| 8807fd97fc54  |             |           |               |             |           |                       |                      |
+| 68203ea5-     | tcp         | IPv4      | 10.30.0.0/24  | 5473:5473   | ingress   | None                  | None                 |
+| 4a91-4f96-    |             |           |               |             |           |                       |                      |
+| b3ed-         |             |           |               |             |           |                       |                      |
+| ae21d795580c  |             |           |               |             |           |                       |                      |
+| 700389a7-     | None        | IPv4      | 0.0.0.0/0     |             | egress    | None                  | None                 |
+| 6e12-4689-    |             |           |               |             |           |                       |                      |
+| 9137-         |             |           |               |             |           |                       |                      |
+| 77d164b961bb  |             |           |               |             |           |                       |                      |
+| 8a529392-     | udp         | IPv4      | 10.30.0.0/24  | 4789:4789   | ingress   | None                  | None                 |
+| 2515-43b6-    |             |           |               |             |           |                       |                      |
+| af70-         |             |           |               |             |           |                       |                      |
+| 636caa9c8148  |             |           |               |             |           |                       |                      |
+| b8ba50d0-     | tcp         | IPv4      | 172.24.4.1/32 | 22:22       | ingress   | None                  | None                 |
+| 31fa-40cc-    |             |           |               |             |           |                       |                      |
+| 8570-         |             |           |               |             |           |                       |                      |
+| 407e683a61b9  |             |           |               |             |           |                       |                      |
+| d0e9e833-     | tcp         | IPv4      | 10.30.0.0/24  | 10250:10250 | ingress   | None                  | None                 |
+| 7792-4711-    |             |           |               |             |           |                       |                      |
+| b91c-         |             |           |               |             |           |                       |                      |
+| e01c3f72ece2  |             |           |               |             |           |                       |                      |
+| d59984de-     | tcp         | IPv4      | 172.24.4.1/32 | 30443:30443 | ingress   | None                  | None                 |
+| a567-4df2-    |             |           |               |             |           |                       |                      |
+| 9db6-         |             |           |               |             |           |                       |                      |
+| 94ef340e200b  |             |           |               |             |           |                       |                      |
+| e59e4a33-     | tcp         | IPv4      | 10.30.0.0/24  | 22:22       | ingress   | None                  | None                 |
+| d252-49c6-    |             |           |               |             |           |                       |                      |
+| 9c1d-         |             |           |               |             |           |                       |                      |
+| 86059f9fc484  |             |           |               |             |           |                       |                      |
+| e9f5bd1b-     | tcp         | IPv4      | 10.30.0.0/24  | 6443:6443   | ingress   | None                  | None                 |
+| c451-4bf8-    |             |           |               |             |           |                       |                      |
+| 87b1-         |             |           |               |             |           |                       |                      |
+| 023a0111bd85  |             |           |               |             |           |                       |                      |
+| fb913fd9-     | icmp        | IPv4      | 10.30.0.0/24  |             | ingress   | None                  | None                 |
+| 4423-4eb6-    |             |           |               |             |           |                       |                      |
+| 8ba6-         |             |           |               |             |           |                       |                      |
+| 82803dc1ff80  |             |           |               |             |           |                       |                      |
++---------------+-------------+-----------+---------------+-------------+-----------+-----------------------+----------------------+
+===== TERRAFORM PLAN =====
+openstack_networking_secgroup_v2.k8s: Refreshing state... [id=286c691a-1f30-4548-a1a6-3a78ba8259f1]
+openstack_compute_keypair_v2.k8s: Refreshing state... [id=group3-k8s-key]
+data.openstack_networking_network_v2.public: Reading...
+openstack_networking_network_v2.k8s_network: Refreshing state... [id=90e4dca6-1cf9-4bcf-bc5c-b907ae09a5af]
+data.openstack_networking_network_v2.public: Read complete after 0s [id=c33ddb4f-0813-4927-ab4e-7cb49c2197f4]
+openstack_networking_floatingip_v2.k8s: Refreshing state... [id=c8768b52-3404-4449-967e-0f0b30417cb8]
+openstack_networking_router_v2.k8s_router: Refreshing state... [id=3b8bec08-821c-479f-b64a-490ca3860e8a]
+openstack_networking_subnet_v2.k8s_subnet: Refreshing state... [id=efcc91a7-2cf6-40fa-bf36-3b09a4ca48a0]
+openstack_networking_secgroup_rule_v2.kubelet: Refreshing state... [id=d0e9e833-7792-4711-b91c-e01c3f72ece2]
+openstack_networking_secgroup_rule_v2.ssh: Refreshing state... [id=b8ba50d0-31fa-40cc-8570-407e683a61b9]
+openstack_networking_secgroup_rule_v2.calico_vxlan: Refreshing state... [id=8a529392-2515-43b6-af70-636caa9c8148]
+openstack_networking_secgroup_rule_v2.calico_typha: Refreshing state... [id=68203ea5-4a91-4f96-b3ed-ae21d795580c]
+openstack_networking_secgroup_rule_v2.internal_ssh: Refreshing state... [id=e59e4a33-d252-49c6-9c1d-86059f9fc484]
+openstack_networking_secgroup_rule_v2.traefik_https: Refreshing state... [id=d59984de-a567-4df2-9db6-94ef340e200b]
+openstack_networking_secgroup_rule_v2.kubernetes_api: Refreshing state... [id=e9f5bd1b-c451-4bf8-87b1-023a0111bd85]
+openstack_networking_secgroup_rule_v2.internal_icmp: Refreshing state... [id=fb913fd9-4423-4eb6-8ba6-82803dc1ff80]
+openstack_networking_secgroup_rule_v2.traefik_http: Refreshing state... [id=081a97e8-6af7-4393-ae59-b80150d45c51]
+openstack_networking_router_interface_v2.k8s_router_interface: Refreshing state... [id=72b190ef-1634-40c1-b727-71521849bf77]
+openstack_compute_instance_v2.k8s_nodes["denzel"]: Refreshing state... [id=3fcc73be-e9ae-4cba-b26f-45aa30e42a74]
+openstack_compute_instance_v2.k8s_nodes["keza"]: Refreshing state... [id=70cb1a23-6fac-4e05-beb8-9d407da62513]
+openstack_compute_instance_v2.k8s_nodes["john"]: Refreshing state... [id=9f6c5823-c1f9-43a0-ad32-a523611e8a6a]
+data.openstack_networking_port_v2.john: Reading...
+data.openstack_networking_port_v2.john: Read complete after 0s [id=1f70db02-6c7a-465f-a882-ae2a844883cb]
+openstack_networking_floatingip_associate_v2.john: Refreshing state... [id=c8768b52-3404-4449-967e-0f0b30417cb8]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration and found no differences, so no changes are
+needed.
+Terraform plan exit code: 0
+PASS: No infrastructure changes required.
