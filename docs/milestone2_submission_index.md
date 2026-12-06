@@ -33,7 +33,7 @@
 | Floating IP application access | [Original terminal screenshot](../evidence/milestone2/public-access/19-floating-ip-30443-terminal.png): DevStack `--connect-to` OpenStack IP `172.24.4.107:30443`, HTTP 200 |
 | Horizon restricted | [Apache private dashboard policy](../infrastructure/reverse-proxy/apache/group3-horizon-private.conf), external `/dashboard` 403 |
 
-**Chronology caution:** [Phase 4 screenshot `16a`](../evidence/milestone2/public-access/16a-application-production-endpoint.png) shows a **pre-migration empty product listing**; do not label it as the final populated store. Later app + MongoDB cluster tests prove 11 products; a final public-browser screenshot showing the three items is a useful additional validation but is not claimed as captured. See [public evidence index](../evidence/milestone2/public-access/README.md).
+**Chronology caution:** [Phase 4 screenshot `16a`](../evidence/milestone2/public-access/16a-application-production-endpoint.png) shows a **pre-migration empty product listing**; do not label it as the final populated store. Later app + MongoDB cluster tests prove 11 products; final December 6 [public storefront screenshots and API/HTTPS checks](../evidence/final-verification/2026-12-06/README.md) now document the populated store. The original screenshot remains historical. See [public evidence index](../evidence/milestone2/public-access/README.md).
 
 ## Contributions / cross-member approval
 

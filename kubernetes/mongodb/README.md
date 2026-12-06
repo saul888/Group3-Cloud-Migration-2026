@@ -93,35 +93,43 @@ bash kubernetes/scripts/init-mongodb-replicaset.sh   # ends with INIT COMPLETE
 bash kubernetes/scripts/verify-mongodb.sh            # 1 PRIMARY + 2 SECONDARY => HEALTHY, probe FOUND on secondary
 ```
 
-### Stage 5 — high availability and persistence test
+### Stage 5 — high availability and persistence test (authorized clean lab only)
+
+The historical test used mongodb-0 as primary. Before any new test, identify the current primary with `kubectl -n flashtans-db exec mongodb-0 -c mongosh -- mongosh --quiet --norc --eval 'db.hello().primary'`, confirm three healthy members and a verified backup. Do not rerun a database failure test on the live submission cluster merely to reproduce evidence. The following historical example assumes mongodb-0 is primary; election timing and the returning primary are not guaranteed.
 ```bash
 kubectl -n flashtans-db delete pod mongodb-0          # the current primary
 kubectl -n flashtans-db get pods -w                   # mongodb-0 recreated with the SAME name
 bash kubernetes/scripts/verify-mongodb.sh mongodb-1   # a new PRIMARY was elected; data still there
 kubectl -n flashtans-db get pvc                       # same PVCs, same AGE - storage followed the pod
 ```
-mongodb-0 has priority 2, so about 10–20 s after rejoining it takes PRIMARY back.
+mongodb-0 has priority 2; it may regain PRIMARY after rejoining, but verify actual role and health before continuing.
 
 ### Stage 6 — migration (Renzel runs it; Keza opens the path)
 1. Keza on `john`: `bash kubernetes/scripts/mongodb-port-forward.sh` (leave running).
 2. Send Renzel `~/group3-secrets/renzel-migration.env` **privately** (not the group chat, not GitHub).
 3. Renzel tunnels `localhost:27018 → john:127.0.0.1:27018`, runs `npm run migrate:dry`, then `npm run migrate:write`.
-4. Keza: `bash kubernetes/scripts/verify-mongodb.sh` — counts must equal the reconciliation summary (8 products, 3 Team 3).
-5. Remove the temporary user on the PRIMARY:
-   `kubectl -n flashtans-db exec mongodb-0 -c mongosh -- mongosh --quiet --norc /scripts/drop-migration-user.js`
+4. Keza: `bash kubernetes/scripts/verify-mongodb.sh` — counts must equal the actual reconciliation summary. Historical production: 8 legacy products imported into a destination with 3 preexisting products, yielding 11 total, including the three Team 3 items; a fresh lab may have different counts.
+5. After successful reconciliation, remove the temporary migration user on the current PRIMARY (first verify the discovered hostname):
+   ```bash
+   PRIMARY=$(kubectl -n flashtans-db exec mongodb-0 -c mongosh -- mongosh --quiet --norc --eval 'db.hello().primary || ""')
+   case "$PRIMARY" in mongodb-[012].*) ;; *) echo 'No known primary'; exit 1;; esac
+   kubectl -n flashtans-db exec "${PRIMARY%%.*}" -c mongosh -- mongosh --quiet --norc /scripts/drop-migration-user.js
+   ```
 
 ### Stage 7 — application
 ```bash
-kubectl apply -f kubernetes/app/
+kubectl apply -f kubernetes/app/00-namespace.yaml -f kubernetes/app/10-configmap.yaml -f kubernetes/app/20-deployment.yaml -f kubernetes/app/30-service.yaml -f kubernetes/app/40-pdb.yaml
+# Apply 50-hpa.yaml only after Metrics Server is functioning (see docs/deployment-guide.md).
 kubectl -n flashtans rollout status deploy/flashtans-app
 kubectl -n flashtans get deploy,pods,svc -o wide
 kubectl -n flashtans logs deploy/flashtans-app            # "MongoDB connected successfully"
-curl -s http://127.0.0.1:30300/ready; echo                 # {"status":"ready"}
-curl -s http://127.0.0.1:30300/api/products | head -c 400; echo
+ # For a local pre-ingress check, run `kubectl -n flashtans port-forward --address 127.0.0.1 svc/flashtans-app 13000:80` in a separate terminal.
+curl -fsS http://127.0.0.1:13000/ready; echo
+curl -fsS http://127.0.0.1:13000/api/products | head -c 400; echo
 # DevStack-to-Floating-IP HTTPS through existing Traefik NodePort 30443 (observed 200):
 curl -sS --max-time 15 --connect-to app.team3.group9.xyz:443:172.24.4.107:30443 -o /dev/null -w 'Floating IP HTTPS status: %{http_code}\n' https://app.team3.group9.xyz/
 # Direct raw application NodePort 30300 was not opened or tested.
-# self-healing: delete ONE app pod and watch the Deployment replace it
+# Optional authorized lab self-healing test: first confirm at least two Ready app replicas; delete ONE app pod and watch replacement. Do not repeat unnecessarily.
 POD=$(kubectl -n flashtans get pods -l app.kubernetes.io/name=flashtans-app -o jsonpath='{.items[0].metadata.name}')
 kubectl -n flashtans delete pod "$POD"
 kubectl -n flashtans get pods -w      # a pod with a NEW name appears and becomes 1/1 Ready
@@ -153,4 +161,4 @@ Copy `~/milestone2-evidence/*.txt` into `evidence/milestone2/kubernetes-mongodb/
 - Secrets are created from files in `~/group3-secrets` with `--from-env-file`, so no password appears in Git, in shell history or in `ps`.
 - The repo `.gitignore` already excludes `**/*secret*.yaml`; still run `git diff --cached` before every commit.
 - MongoDB is never exposed outside the cluster (headless ClusterIP only). The migration path is a temporary, loopback-only port-forward through SSH.
-- Phase 5 will add a NetworkPolicy so only `flashtans-app` pods and the backup CronJob can reach port 27017.
+- Phase 5 now includes the [database NetworkPolicy](../../infrastructure/kubernetes/networkpolicy/mongodb-restricted-ingress.yaml). It permits only labeled application, backup/restore, MongoDB peer and monitoring exporter pods. Peer access is required for replication, and exporter access is needed for DB metrics; these exceptions are narrowly scoped and documented. Unauthorized access was blocked in the recorded test. See [security evidence](../../evidence/milestone3/security/) and [monitoring/backup evidence](../../evidence/milestone3/monitoring-backup/).
