@@ -95,7 +95,15 @@ test -s "$HOME/group3-legacy-secrets/baseline.sql"
 
 Historical baseline evidence is [here](../docs/milestone2_submission_index.md). This clean-lab example has not been executed end to end; it is not new evidence.
 
-From `john`, run `bash kubernetes/scripts/mongodb-port-forward.sh` and leave it running.
+
+On `john`, navigate to the repository directory before starting the MongoDB port-forward. For the existing deployment:
+
+```bash
+cd /home/ubuntu/group3-phase3
+bash kubernetes/scripts/mongodb-port-forward.sh
+```
+
+Leave this terminal running during migration. If port 27018 is already in use, check whether an existing port-forward is running before starting another. For a fresh lab, use the actual repository checkout directory.
 
 The OpenStack SSH key is stored under the `stack` account on the DevStack host. To avoid copying that key to the workstation, use two SSH tunnels.
 
