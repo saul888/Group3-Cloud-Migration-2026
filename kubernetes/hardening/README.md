@@ -74,3 +74,7 @@ curl -fsS https://app.team3.group9.xyz/ready
 ```
 
 Rollback this specific change if it fails: `kubectl -n cert-manager patch deployment cert-manager --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"cert-manager-controller","readinessProbe":null}]}}}}'` (only when no other readiness probe was installed). Verify rollout after rollback. [Recorded results](../../evidence/final-verification/2026-12-06/controller-probe-followup.txt).
+
+### December 6 follow-up — cainjector
+
+The existing HTTP /metrics endpoint responded with Prometheus HELP lines. The [patch](cert-manager-cainjector-probes.json) installs basic HTTP response checks, not dedicated certificate injection health checks. After a successful dry run and rollout the audit reported 24/27. At capture the replacement was 22 seconds old, before the 30-second liveness initial delay; verify sustained health before calling liveness stable. After Helm changes verify the endpoint and apply the patch with `kubectl -n cert-manager patch deployment cert-manager-cainjector --type=strategic --patch-file kubernetes/hardening/cert-manager-cainjector-probes.json --dry-run=server -o name`, then repeat without dry-run and verify rollout. If this specific change fails, remove the two newly added probes (only if there were no earlier probes) and verify rollout. [Recorded output](../../evidence/final-verification/2026-12-06/cainjector-probe-followup.txt).
